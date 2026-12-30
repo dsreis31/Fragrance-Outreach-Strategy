@@ -4,7 +4,7 @@
  * browser's storage. Every action reads the saved data, works on a copy, and saves
  * only if the whole action succeeded.
  * ========================================================================== */
-var KEY = 'opendoor.v1', DB = null;
+var KEY = 'opendoor.v1', DB = null, ready = false;
 var SpreadsheetApp = { getActiveSpreadsheet: function () { return { getSheetByName: function (n) { return DB.sheets[n] ? localSheet_(DB.sheets[n]) : null; }, insertSheet: function (n) { return localSheet_(DB.sheets[n] = []); } }; }, flush: function () {} };
 var LockService = { getDocumentLock: function () { return { tryLock: function () { return true; }, releaseLock: function () {} }; } };   // One action runs start to finish before the next.
 var Utilities = { getUuid: function () { return Array.from(crypto.getRandomValues(new Uint8Array(8)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); } };
@@ -42,13 +42,13 @@ function writeDb_(d) {
   catch (e) { throw new Error('That wasn\'t saved: the browser\'s storage is full or turned off. Back up now.'); }
 }
 function runLocal_(fn, args) {
-  DB = readDb_(); var fresh = !DB.sheets.Brands;
-  if (fresh) setup();
+  DB = readDb_();
+  var first = !ready; if (first) setup();   // Also adds any columns a newer version of this file needs.
   // The dashboard is recalculated from the other tables, so it doesn't count as a change.
   var look = function () { var s = Object.assign({}, DB.sheets); delete s.Dashboard; return pack_(s); }, before = look();
   var out = PUBLIC[fn].apply(null, JSON.parse(JSON.stringify(args)));
   var changed = look() !== before; if (changed) DB.changes++;
-  if (changed || fresh) writeDb_(DB);
+  if (changed || first) { writeDb_(DB); ready = true; }
   return out === undefined ? null : out;
 }
 function runner_(ok, bad) {

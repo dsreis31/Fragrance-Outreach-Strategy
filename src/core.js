@@ -9,7 +9,7 @@ var BRAND_COLS = ['Brand ID','List','Brand','Country','Region','Category','Tier'
   'Content Fit','Relationship Value','Priority Score','Template','Hook','Hook Source URL','Angle','Notes',
   'Outreach Status','Date Contacted','Channel','Follow-up Stage','Next Follow-up','Date Replied','Response Type','Response Notes',
   'PR List Date','Gifted Date','Gift Count','Paid Date','Do Not Contact','Last Updated'];
-var OUTBOX_COLS = ['Message ID','Brand ID','Brand','Step','To','Subject','Body','Status','Approved Hash','Created','Approved At','Sent At','Error'];
+var OUTBOX_COLS = ['Message ID','Brand ID','Brand','Step','To','Subject','Body','Status','Approved Hash','Created','Approved At','Sent At','Error','Settings Used'];
 var LOG_COLS = ['When','Action','Brand ID','Brand','Detail'];
 var GIFT_COLS = ['Gift ID','Brand ID','Brand','Product','Date Received','Est. Retail Value (USD)','Relationship Type','Disclosure To Use','Content Status','Content URL','Thank-you Sent','Notes'];
 
@@ -254,6 +254,11 @@ function checkMessage_(brand, msg, settings, ctx) {
       else if (body.indexOf(addr) < 0) errors.push('The mailing address from Settings is missing from the footer.');
     }
   }
+  var said = /\b([\d,]+) followers on Instagram(?: and ([\d,]+) on TikTok)?/.exec(body), num = function (x) { return Number(str_(x).replace(/,/g, '')); };
+  if (said && (num(said[1]) !== Number(settings['Instagram followers']) || (said[2] && num(said[2]) !== Number(settings['TikTok followers'])))) warnings.push('The follower counts here don\'t match Settings.');
+  var kit = str_(settings['Media kit or portfolio link']), home = str_(settings['Mailing address (footer)']);
+  if (kit && body.indexOf(kit) < 0) warnings.push('Your media kit link from Settings isn\'t in this message.');
+  if (home && ctx.channel !== 'form' && !isYes_(settings['Require mailing address']) && body.indexOf(home) < 0) warnings.push('Your mailing address from Settings isn\'t in this message.');
   SOFT.forEach(function (p) { var m = p[0].exec(all); if (m) warnings.push('"' + (m[0].length > 40 ? '!' : m[0]) + '" ' + p[1]); });
   var words = body.split(/\s+/).length; if (words > 230) warnings.push(words + ' words. Aim for under 200.');
   if (subject.length > 70) warnings.push('The subject is ' + subject.length + ' characters and may get cut off on a phone.');

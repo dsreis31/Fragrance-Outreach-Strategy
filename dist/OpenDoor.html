@@ -37,7 +37,7 @@ var BRAND_COLS = ['Brand ID','List','Brand','Country','Region','Category','Tier'
   'Content Fit','Relationship Value','Priority Score','Template','Hook','Hook Source URL','Angle','Notes',
   'Outreach Status','Date Contacted','Channel','Follow-up Stage','Next Follow-up','Date Replied','Response Type','Response Notes',
   'PR List Date','Gifted Date','Gift Count','Paid Date','Do Not Contact','Last Updated'];
-var OUTBOX_COLS = ['Message ID','Brand ID','Brand','Step','To','Subject','Body','Status','Approved Hash','Created','Approved At','Sent At','Error'];
+var OUTBOX_COLS = ['Message ID','Brand ID','Brand','Step','To','Subject','Body','Status','Approved Hash','Created','Approved At','Sent At','Error','Settings Used'];
 var LOG_COLS = ['When','Action','Brand ID','Brand','Detail'];
 var GIFT_COLS = ['Gift ID','Brand ID','Brand','Product','Date Received','Est. Retail Value (USD)','Relationship Type','Disclosure To Use','Content Status','Content URL','Thank-you Sent','Notes'];
 
@@ -282,6 +282,11 @@ function checkMessage_(brand, msg, settings, ctx) {
       else if (body.indexOf(addr) < 0) errors.push('The mailing address from Settings is missing from the footer.');
     }
   }
+  var said = /\b([\d,]+) followers on Instagram(?: and ([\d,]+) on TikTok)?/.exec(body), num = function (x) { return Number(str_(x).replace(/,/g, '')); };
+  if (said && (num(said[1]) !== Number(settings['Instagram followers']) || (said[2] && num(said[2]) !== Number(settings['TikTok followers'])))) warnings.push('The follower counts here don\'t match Settings.');
+  var kit = str_(settings['Media kit or portfolio link']), home = str_(settings['Mailing address (footer)']);
+  if (kit && body.indexOf(kit) < 0) warnings.push('Your media kit link from Settings isn\'t in this message.');
+  if (home && ctx.channel !== 'form' && !isYes_(settings['Require mailing address']) && body.indexOf(home) < 0) warnings.push('Your mailing address from Settings isn\'t in this message.');
   SOFT.forEach(function (p) { var m = p[0].exec(all); if (m) warnings.push('"' + (m[0].length > 40 ? '!' : m[0]) + '" ' + p[1]); });
   var words = body.split(/\s+/).length; if (words > 230) warnings.push(words + ' words. Aim for under 200.');
   if (subject.length > 70) warnings.push('The subject is ' + subject.length + ' characters and may get cut off on a phone.');
@@ -469,6 +474,42 @@ function fill_(text, map) { return text.replace(/\{\{(\w+)\}\}/g, function (m, k
 function count_(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function displayBrand_(b) { return str_(b.Brand).replace(/\s*\(.*\)\s*$/, ''); }
 
+/** Every piece of a message that comes from Settings. Saved with each draft, so it can be swapped when Settings change. */
+function settingsText_(settings, step, form) {
+  var name = str_(settings['Your name']), creator = str_(settings['Creator brand']), ig = str_(settings['Instagram handle']), tt = str_(settings['TikTok handle']), counts = '';
+  if (!step && isYes_(settings['Include follower counts in first email'])) {
+    counts = 'For reference, I\'m at about ' + count_(settings['Instagram followers']) + ' followers on Instagram' + (Number(settings['TikTok followers']) ? ' and ' + count_(settings['TikTok followers']) + ' on TikTok' : '') + '.';
+    if (ig) counts += ' The work is at instagram.com/' + ig.replace(/^@/, '') + '.';
+  }
+  var sign = [name, creator + (ig ? ' | Instagram ' + ig : '') + (tt ? ' | TikTok ' + tt : ''), str_(settings['Media kit or portfolio link']), form ? '' : str_(settings['Mailing address (footer)'])].filter(Boolean).join('\n');
+  return { name: name, creator: creator, counts: counts, sign: sign };
+}
+/**
+ * Brings an unsent email up to date with Settings and leaves everything else you wrote alone.
+ * used = the settingsText_ it was saved with, or null for a draft saved before that was recorded.
+ */
+function refreshText_(subject, body, used, now) {
+  if (used && JSON.stringify(used) === JSON.stringify(now)) return { subject: subject, body: body };
+  var parts = body.split(/\n{2,}/), old = used || { name: now.name, creator: now.creator, counts: null, sign: null }, COUNTS = '\u0001', SIGN = '\u0002';
+  if (old.counts !== now.counts) {
+    var at = parts.findIndex(function (p) { return p === old.counts || /^For reference, I'm at about [\d,]+ followers on Instagram/.test(p); });
+    if (at >= 0) parts[at] = parts[at].replace(/^For reference, I'm at about [\d,]+ followers on Instagram(?: and [\d,]+ on TikTok)?\.(?: The work is at instagram\.com\/[\w.]+\.)?/, COUNTS);
+    else if (old.counts === '') { at = parts.findIndex(function (p) { return /won't write again/.test(p); }); parts.splice(at < 0 ? parts.length - 1 : at, 0, COUNTS); }   // Just switched on. If you deleted the line yourself, it stays deleted.
+  }
+  if (old.sign !== now.sign) for (var i = parts.length - 1; i > 0; i--) {
+    var lines = parts[i].split('\n').map(function (l) { return l.trim(); });
+    if (lines[0] !== old.name || !lines[1] || lines[1].indexOf(old.creator) !== 0) continue;
+    var known = (old.sign || '').split('\n').concat(now.sign.split('\n'));
+    parts[i] = [SIGN].concat(lines.slice(2).filter(function (l) { return l && known.indexOf(l) < 0; })).join('\n'); break;   // Lines you added stay.
+  }
+  var rename = function (t) {
+    [['creator', old.creator, now.creator], ['name', old.name, now.name]].forEach(function (r) { if (r[1] && r[1] !== r[2]) t = t.replace(new RegExp('(^|[^\\w@/])' + r[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)', 'g'), function (m, before) { return before + r[2]; }); });
+    return t;
+  };
+  var text = parts.map(function (p) { return rename(p).replace(COUNTS, function () { return now.counts; }).replace(SIGN, function () { return now.sign; }).trim(); }).filter(Boolean).join('\n\n');
+  return { subject: rename(subject), body: text };
+}
+
 /** Returns {template, subjects:[...], body}. variant picks which subject goes first. */
 function generateMessage_(brand, settings, opts) {
   opts = opts || {};
@@ -482,22 +523,15 @@ function generateMessage_(brand, settings, opts) {
     terms: 'If something is gifted, I say so on camera, and the opinion stays mine.' };
   map.hook = str_(brand.Hook) || '[[Write one or two sentences only ' + name + ' could receive. Start here: ' + (str_(brand['Contact Page']) || str_(brand.Website) || 'their About page') + ']]';
   map.angle = str_(brand.Angle) || fill_(t.angle, map);
-  var ig = str_(settings['Instagram handle']), tt = str_(settings['TikTok handle']), counts = '';
-  if (step === 0 && isYes_(settings['Include follower counts in first email'])) {
-    counts = 'For reference, I\'m at about ' + count_(settings['Instagram followers']) + ' followers on Instagram' + (Number(settings['TikTok followers']) ? ' and ' + count_(settings['TikTok followers']) + ' on TikTok' : '') + '.';
-    if (ig) counts += ' The work is at instagram.com/' + ig.replace(/^@/, '') + '.';
-  }
+  var mine = settingsText_(settings, step, form);
   var src = step ? FOLLOWUPS[step] : t;
   if (!src) throw new Error('There is no follow-up number ' + step + '.');
   var parts = ['Hi ' + (person || name + ' team') + ',', fill_(src.body, map)];
-  if (counts) parts.push(counts);
+  if (mine.counts) parts.push(mine.counts);
   // Only a general inbox needs this. A press desk is already the right person, and two templates ask it themselves.
   var close = !step && contactRoute_(brand).type === 'General inbox' && ['GULF', 'NOPROGRAM'].indexOf(key) < 0 ? 'If someone else handles this, I\'d appreciate being pointed their way. ' : '';
   if (!form) parts.push(close + 'If it\'s not for you, just say so and I won\'t write again.');
-  var sign = [map.name, map.creator + (ig ? ' | Instagram ' + ig : '') + (tt ? ' | TikTok ' + tt : '')];
-  if (str_(settings['Media kit or portfolio link'])) sign.push(str_(settings['Media kit or portfolio link']));
-  if (!form && str_(settings['Mailing address (footer)'])) sign.push(str_(settings['Mailing address (footer)']));
-  parts.push(sign.join('\n'));
+  parts.push(mine.sign);
   var subs = src.subjects.map(function (s) { return fill_(s, map); }), v = (Number(opts.variant) || 0) % subs.length;
   return { template: key, label: step ? 'Follow-up ' + step : t.label, subjects: subs.slice(v).concat(subs.slice(0, v)), body: parts.join('\n\n') };
 }
@@ -616,12 +650,13 @@ function deskOpen(id) {
   var msgs = table_(SHEETS.OUTBOX).rows.filter(function (m) { return m['Brand ID'] === id; });
   var step = toDate_(brand['Date Contacted']) ? Math.min(2, (Number(brand['Follow-up Stage']) || 0) + 1) : 0;
   var open = msgs.filter(function (m) { return Number(m.Step) === step && ['DRAFT', 'APPROVED', 'ERROR'].indexOf(m.Status) >= 0; }).pop() || null;
-  var s = settings_(), pending = null;
+  var s = settings_(), pending = null, fresh = open && current_(open, s), refreshed = !!fresh && (fresh.body !== str_(open.Body) || fresh.subject !== str_(open.Subject));
   if (open && open.Status === 'APPROVED') {
     var bad = recheck_(brand, open, s);
     pending = { messageId: open['Message ID'], errors: bad, links: bad.length ? null : links_(open, s) };
   }
-  return out_({ brand: brand, route: route, step: step, due: isFollowUpDue_(brand, now), open: open, pending: pending, history: msgs, lookLink: step ? searchLink_('in:anywhere from:(' + senders_(brand).join(' OR ') + ')') : '' });
+  if (refreshed) open = Object.assign({}, open, { Subject: fresh.subject, Body: fresh.body });   // Shown, not saved. You approve it first.
+  return out_({ brand: brand, route: route, step: step, due: isFollowUpDue_(brand, now), open: open, refreshed: refreshed, pending: pending, history: msgs, lookLink: step ? searchLink_('in:anywhere from:(' + senders_(brand).join(' OR ') + ')') : '' });
 }
 function deskGenerate(id, opts) {
   var brand = find_(table_(SHEETS.BRANDS), 'Brand ID', id), s = settings_(); opts = opts || {};
@@ -644,8 +679,13 @@ function problems_(b, msg, s, brands, outbox) {
   outbox.forEach(function (m) { if (m['Brand ID'] !== b['Brand ID'] && m.Status === 'APPROVED' && str_(m.To).toLowerCase() === str_(msg.To).toLowerCase()) c.errors.push('You already approved an email to this address for ' + m.Brand + ' and haven\'t marked it sent.'); });
   return c;
 }
+/** An unsent message as it would read with today's Settings. */
+function current_(msg, s) {
+  var used = null; try { used = JSON.parse(msg['Settings Used']); } catch (e) { /* saved before this was recorded */ }
+  return refreshText_(str_(msg.Subject), str_(msg.Body), used, settingsText_(s, Number(msg.Step) || 0, false));
+}
 function recheck_(b, msg, s) {
-  var why = approvalError_(msg), out = table_(SHEETS.OUTBOX).rows, me = out.filter(function (m) { return m['Message ID'] === msg['Message ID']; })[0];
+  var why = approvalError_(msg) || (current_(msg, s).body !== str_(msg.Body) ? 'You changed Settings after approving this, so it has old details in it.' : ''), out = table_(SHEETS.OUTBOX).rows, me = out.filter(function (m) { return m['Message ID'] === msg['Message ID']; })[0];
   return (why ? [why] : []).concat(problems_(b, me, s, table_(SHEETS.BRANDS).rows, out).errors);
 }
 /** In test mode the To line is always empty, so a test can't reach a brand by accident. */
@@ -692,7 +732,7 @@ function deskApprove(id, step, to, subject, body, looked) {
     if (same.some(function (m) { return m.Status === 'SENT'; })) throw new Error('This message was already sent.');
     var msg = same.filter(function (m) { return ['DRAFT', 'APPROVED'].indexOf(m.Status) >= 0; }).pop();
     if (!msg) { msg = { 'Message ID': 'M' + Utilities.getUuid().slice(0, 8), 'Brand ID': id, Brand: b.Brand, Step: step, Created: new Date(), Status: 'DRAFT' }; appendRows_(ot, [msg]); }
-    patchRow_(ot, msg, { To: to, Subject: subject, Body: body, Error: '', Status: 'DRAFT', 'Approved Hash': '', 'Approved At': '' });
+    patchRow_(ot, msg, { To: to, Subject: subject, Body: body, Error: '', Status: 'DRAFT', 'Approved Hash': '', 'Approved At': '', 'Settings Used': JSON.stringify(settingsText_(s, step, false)) });
     var check = problems_(b, msg, s, bt.rows, ot.rows), test = isYes_(s['TEST MODE']);
     if (step && !looked) check.errors.push('Look for an answer in Gmail first, then tick the box above.');
     var ok = !check.errors.length;
@@ -816,7 +856,7 @@ var PUBLIC = { setup: setup, deskLoad: deskLoad, deskOpen: deskOpen, deskGenerat
  * browser's storage. Every action reads the saved data, works on a copy, and saves
  * only if the whole action succeeded.
  * ========================================================================== */
-var KEY = 'opendoor.v1', DB = null;
+var KEY = 'opendoor.v1', DB = null, ready = false;
 var SpreadsheetApp = { getActiveSpreadsheet: function () { return { getSheetByName: function (n) { return DB.sheets[n] ? localSheet_(DB.sheets[n]) : null; }, insertSheet: function (n) { return localSheet_(DB.sheets[n] = []); } }; }, flush: function () {} };
 var LockService = { getDocumentLock: function () { return { tryLock: function () { return true; }, releaseLock: function () {} }; } };   // One action runs start to finish before the next.
 var Utilities = { getUuid: function () { return Array.from(crypto.getRandomValues(new Uint8Array(8)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); } };
@@ -854,13 +894,13 @@ function writeDb_(d) {
   catch (e) { throw new Error('That wasn\'t saved: the browser\'s storage is full or turned off. Back up now.'); }
 }
 function runLocal_(fn, args) {
-  DB = readDb_(); var fresh = !DB.sheets.Brands;
-  if (fresh) setup();
+  DB = readDb_();
+  var first = !ready; if (first) setup();   // Also adds any columns a newer version of this file needs.
   // The dashboard is recalculated from the other tables, so it doesn't count as a change.
   var look = function () { var s = Object.assign({}, DB.sheets); delete s.Dashboard; return pack_(s); }, before = look();
   var out = PUBLIC[fn].apply(null, JSON.parse(JSON.stringify(args)));
   var changed = look() !== before; if (changed) DB.changes++;
-  if (changed || fresh) writeDb_(DB);
+  if (changed || first) { writeDb_(DB); ready = true; }
   return out === undefined ? null : out;
 }
 function runner_(ok, bad) {
@@ -915,7 +955,7 @@ function show(x){C=x;list();var b=x.brand,r=x.route,facts=[['Best route',r.type+
     if(!x.step)h+='<label for="hook">Opener: one or two sentences only they could receive</label><textarea id="hook" rows="3">'+esc(b.Hook)+'</textarea><label for="angle">Your idea for them</label><textarea id="angle" rows="2">'+esc(b.Angle)+'</textarea>';
     h+='<div class="bar">'+(x.step?'':'<select id="tpl" aria-label="Template">'+Object.keys(D.templates).map(function(k){return'<option value="'+k+'"'+(k===b.Template?' selected':'')+'>'+esc(D.templates[k])+'</option>'}).join('')+'</select>')+'<button id="bGen">'+(x.step?'Write follow-up':'Build the message')+'</button><button id="bSub"'+(form?' hidden':'')+'>Try another subject</button></div>';
     if(x.step)h+='<p style="margin-top:12px">'+link(x.lookLink,'Look for an answer from them in Gmail')+'. If there is one, don\'t send this. Record it below instead.</p><label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="seen" style="width:auto">I looked, and they haven\'t answered</label>';
-    h+='<div id="ed"'+(x.open?'':' hidden')+'>'+(form?'':'<label for="to">To</label><input id="to" value="'+esc(x.open?x.open.To:r.to||'')+'"><label for="sub">Subject</label><input id="sub" value="'+esc(x.open?x.open.Subject:'')+'">')+'<label for="body">Message</label><textarea id="body" rows="17">'+esc(x.open?x.open.Body:'')+'</textarea>';
+    h+='<div id="ed"'+(x.open?'':' hidden')+'>'+(x.refreshed?'<div class="msg ok" id="fresh">Updated with your current Settings. Your own edits are still here. Read it again, then approve.</div>':'')+(form?'':'<label for="to">To</label><input id="to" value="'+esc(x.open?x.open.To:r.to||'')+'"><label for="sub">Subject</label><input id="sub" value="'+esc(x.open?x.open.Subject:'')+'">')+'<label for="body">Message</label><textarea id="body" rows="17">'+esc(x.open?x.open.Body:'')+'</textarea>';
     h+=form?'<p class="soft" style="margin-top:8px">This brand uses a form. Copy the text, submit it yourself on their site, then mark it here.</p><div class="bar"><button id="bCopy">Copy text</button>'+link(r.url,'Open their form')+'<button class="go" id="bForm">I submitted it</button></div>':'<div class="bar"><button class="go" id="bApp">3. Read it once more, then approve</button></div>';
     h+='<div id="chk"></div><div id="out"></div></div></section>'}
   if(b['Date Contacted']&&!closed)h+='<section><h2>What happened?</h2>'+(b['Response Notes']?'<p style="white-space:pre-line">'+esc(b['Response Notes'])+'</p>':'')+'<div class="two"><div><label for="oc">Result</label><select id="oc">'+D.outcomes.map(function(o){return'<option>'+esc(o)+'</option>'}).join('')+'</select></div><div><label for="on">Note</label><input id="on"></div></div><div class="bar"><button id="bOut">Save result</button></div><label for="rk">Need help answering?</label><div class="bar" style="margin-top:0"><select id="rk">'+D.replies.map(function(o){return'<option>'+esc(o)+'</option>'}).join('')+'</select><button id="bRep">Draft a reply to paste in Gmail</button></div><textarea id="rt" rows="8" hidden aria-label="Reply text"></textarea></section>';
@@ -951,7 +991,7 @@ $('bInbox').onclick=function(){if(!busy)inbox()};
 $('bNum').onclick=function(){if(busy)return;call('deskNumbers',[],function(rows){C=null;list();var h='<h1>Numbers</h1><div id="note"></div>',open=false;var start=function(t){h+=(open?'</table></section>':'')+'<section><h2>'+esc(t)+'</h2><table>';open=true};start('So far');
   rows.forEach(function(r){if(r[0]==="WHAT'S WORKING")start("What's working (contacted, replied / positive)");else if(r[0]==='NUMBERS YOU CAN SAY ON CAMERA')start('Numbers you can say on camera');else if(r[0]!=='')h+='<tr>'+r.filter(function(c,i){return i===0||c!==''}).map(function(c){return'<td>'+esc(c)+'</td>'}).join('')+'</tr>'});$('work').innerHTML=h+'</table></section>';$('work').scrollTop=0})};
 function settings(msg){call('deskSettings',[],function(r){C=null;list();$('work').innerHTML='<h1>Settings</h1><div id="note"></div><section>'+r.map(function(s,i){var id='s'+i;return'<label for="'+id+'">'+esc(s.name)+'</label>'+(s.kind.indexOf('|')>0?'<select id="'+id+'" data-s="'+esc(s.name)+'">'+s.kind.split('|').map(function(o){return'<option'+(o===s.value?' selected':'')+'>'+o+'</option>'}).join('')+'</select>':'<input id="'+id+'" data-s="'+esc(s.name)+'" type="'+(s.kind==='date'?'date':'text')+'" value="'+esc(s.value)+'">')+(s.note?'<small class="soft">'+esc(s.note)+'</small>':'')}).join('')+'<div class="bar"><button class="go" id="bSave">Save settings</button></div></section>';$('work').scrollTop=0;
-  $('bSave').onclick=function(){if(busy)return;var v={};[].forEach.call(document.querySelectorAll('[data-s]'),function(e){v[e.dataset.s]=e.value});if(D.testMode&&v['TEST MODE']==='OFF'&&!confirm('Go live? Approved emails will be addressed to real brands.'))return;call('deskSaveSettings',[v],function(){load(function(){settings('Saved.')})},function(m){note('bad',m);$('work').scrollTop=0})};if(msg)note('ok',msg)})}
+  $('bSave').onclick=function(){if(busy)return;var v={};[].forEach.call(document.querySelectorAll('[data-s]'),function(e){v[e.dataset.s]=e.value});if(D.testMode&&v['TEST MODE']==='OFF'&&!confirm('Go live? Approved emails will be addressed to real brands.'))return;call('deskSaveSettings',[v],function(){load(function(){settings('Saved. Emails you haven\'t sent yet will use these details.')})},function(m){note('bad',m);$('work').scrollTop=0})};if(msg)note('ok',msg)})}
 $('bSet').onclick=function(){if(!busy)settings()};
 $('bBack').onclick=function(){if(busy)return;C=null;if(D)list();$('work').innerHTML='<h1>Back up</h1><div id="note"></div><section><h2>Save a copy</h2><p>Your brands, emails and results are saved in this browser, on this computer only. Clearing Chrome\'s cookies and site data deletes them. Save a copy after every session and keep it in Google Drive.</p><div class="bar"><button class="go" id="bDown">Download backup</button><button id="bCsv">Download brands for Google Sheets</button></div></section><section><h2>Bring a backup in</h2><p>This replaces everything in the desk.</p><input type="file" id="bfile" accept=".json,application/json" aria-label="Backup file"></section>';
   var bad=function(f){try{f()}catch(e){note('bad',e.message)}};

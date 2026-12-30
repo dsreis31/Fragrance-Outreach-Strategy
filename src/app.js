@@ -112,12 +112,13 @@ function deskOpen(id) {
   var msgs = table_(SHEETS.OUTBOX).rows.filter(function (m) { return m['Brand ID'] === id; });
   var step = toDate_(brand['Date Contacted']) ? Math.min(2, (Number(brand['Follow-up Stage']) || 0) + 1) : 0;
   var open = msgs.filter(function (m) { return Number(m.Step) === step && ['DRAFT', 'APPROVED', 'ERROR'].indexOf(m.Status) >= 0; }).pop() || null;
-  var s = settings_(), pending = null;
+  var s = settings_(), pending = null, fresh = open && current_(open, s), refreshed = !!fresh && (fresh.body !== str_(open.Body) || fresh.subject !== str_(open.Subject));
   if (open && open.Status === 'APPROVED') {
     var bad = recheck_(brand, open, s);
     pending = { messageId: open['Message ID'], errors: bad, links: bad.length ? null : links_(open, s) };
   }
-  return out_({ brand: brand, route: route, step: step, due: isFollowUpDue_(brand, now), open: open, pending: pending, history: msgs, lookLink: step ? searchLink_('in:anywhere from:(' + senders_(brand).join(' OR ') + ')') : '' });
+  if (refreshed) open = Object.assign({}, open, { Subject: fresh.subject, Body: fresh.body });   // Shown, not saved. You approve it first.
+  return out_({ brand: brand, route: route, step: step, due: isFollowUpDue_(brand, now), open: open, refreshed: refreshed, pending: pending, history: msgs, lookLink: step ? searchLink_('in:anywhere from:(' + senders_(brand).join(' OR ') + ')') : '' });
 }
 function deskGenerate(id, opts) {
   var brand = find_(table_(SHEETS.BRANDS), 'Brand ID', id), s = settings_(); opts = opts || {};
@@ -140,8 +141,13 @@ function problems_(b, msg, s, brands, outbox) {
   outbox.forEach(function (m) { if (m['Brand ID'] !== b['Brand ID'] && m.Status === 'APPROVED' && str_(m.To).toLowerCase() === str_(msg.To).toLowerCase()) c.errors.push('You already approved an email to this address for ' + m.Brand + ' and haven\'t marked it sent.'); });
   return c;
 }
+/** An unsent message as it would read with today's Settings. */
+function current_(msg, s) {
+  var used = null; try { used = JSON.parse(msg['Settings Used']); } catch (e) { /* saved before this was recorded */ }
+  return refreshText_(str_(msg.Subject), str_(msg.Body), used, settingsText_(s, Number(msg.Step) || 0, false));
+}
 function recheck_(b, msg, s) {
-  var why = approvalError_(msg), out = table_(SHEETS.OUTBOX).rows, me = out.filter(function (m) { return m['Message ID'] === msg['Message ID']; })[0];
+  var why = approvalError_(msg) || (current_(msg, s).body !== str_(msg.Body) ? 'You changed Settings after approving this, so it has old details in it.' : ''), out = table_(SHEETS.OUTBOX).rows, me = out.filter(function (m) { return m['Message ID'] === msg['Message ID']; })[0];
   return (why ? [why] : []).concat(problems_(b, me, s, table_(SHEETS.BRANDS).rows, out).errors);
 }
 /** In test mode the To line is always empty, so a test can't reach a brand by accident. */
@@ -188,7 +194,7 @@ function deskApprove(id, step, to, subject, body, looked) {
     if (same.some(function (m) { return m.Status === 'SENT'; })) throw new Error('This message was already sent.');
     var msg = same.filter(function (m) { return ['DRAFT', 'APPROVED'].indexOf(m.Status) >= 0; }).pop();
     if (!msg) { msg = { 'Message ID': 'M' + Utilities.getUuid().slice(0, 8), 'Brand ID': id, Brand: b.Brand, Step: step, Created: new Date(), Status: 'DRAFT' }; appendRows_(ot, [msg]); }
-    patchRow_(ot, msg, { To: to, Subject: subject, Body: body, Error: '', Status: 'DRAFT', 'Approved Hash': '', 'Approved At': '' });
+    patchRow_(ot, msg, { To: to, Subject: subject, Body: body, Error: '', Status: 'DRAFT', 'Approved Hash': '', 'Approved At': '', 'Settings Used': JSON.stringify(settingsText_(s, step, false)) });
     var check = problems_(b, msg, s, bt.rows, ot.rows), test = isYes_(s['TEST MODE']);
     if (step && !looked) check.errors.push('Look for an answer in Gmail first, then tick the box above.');
     var ok = !check.errors.length;

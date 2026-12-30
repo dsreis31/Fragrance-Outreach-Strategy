@@ -149,3 +149,32 @@ test('permissions: this spreadsheet only, no email, no network, and setup is wha
   assert.equal(/^function ([a-zA-Z]+)\(/m.exec(src)[1], 'setup');
   assert.throws(() => boot({ standalone: true }).run('setup'), /isn't attached to a spreadsheet/);
 });
+test('settings: every one that belongs in an email reaches emails already written, and your edits stay', () => {
+  const a = boot(); a.run('setup'); const { id, to, m } = prep(a, 'Commodity'); assert.match(m.body, /4,000 followers.*1,200/); assert.doesNotMatch(m.body, /example\.com|PO Box/);
+  const mine = m.body.replace('Hi Commodity team,', 'Hi Commodity team, happy new year.') + '\nP.S. a line I added'; a.run('deskApprove', id, 0, to, m.subjects[0], mine);
+  const save = o => { const v = {}; a.run('deskSettings').forEach(s => v[s.name] = s.value); a.run('deskSaveSettings', { ...v, ...o }); return a.run('deskOpen', id); };
+  let o = save({ 'Instagram followers': '4340', 'TikTok followers': '1280', 'TikTok handle': '@tt', 'Media kit or portfolio link': 'https://example.com/', 'Mailing address (footer)': 'PO Box 1, Boston, MA 02101', 'Require mailing address': 'NO' }); assert.equal(o.refreshed, true);
+  for (const x of ['about 4,340 followers on Instagram and 1,280 on TikTok', 'happy new year', 'P.S. a line I added', '| TikTok @tt\nhttps://example.com/\nPO Box 1, Boston, MA 02101']) assert.ok(o.open.Body.includes(x), x); assert.doesNotMatch(o.open.Body, /4,000|1,200/);
+  assert.equal(o.open.Body.replace('happy new year.', '').length > 0, true); a.run('deskApprove', id, 0, to, o.open.Subject, o.open.Body); assert.equal(a.run('deskOpen', id).refreshed, false, 'settles');
+  // Changing or clearing a value replaces the old one instead of piling up; switches work both ways; names too.
+  o = save({ 'Mailing address (footer)': 'PO Box 2, Boston, MA 02101', 'Media kit or portfolio link': '', 'Include follower counts in first email': 'NO', 'Creator brand': 'New Name', 'Your name': 'Ana' }); assert.doesNotMatch(o.open.Body, /PO Box 1|example\.com|followers|I run DiogoScents|I'm Diogo/); assert.match(o.open.Body, /PO Box 2/); assert.match(o.open.Body, /I'm Ana\. I run New Name/); assert.match(o.open.Body, /\n\nAna\nNew Name \| Instagram @DiogoScents/); assert.match(o.open.Subject, /New Name/);
+  a.run('deskApprove', id, 0, to, o.open.Subject, o.open.Body); o = save({ 'Include follower counts in first email': 'YES' }); assert.match(o.open.Body, /4,340[^]*won't write again/);
+});
+test('settings: a line you removed stays removed, and mismatches are pointed out', () => {
+  const a = live({ 'Media kit or portfolio link': 'https://example.com/', 'Require mailing address': 'NO' }), p = prep(a, 'Commodity'), cut = p.m.body.replace('\nhttps://example.com/', '').replace(/\nPO Box.*/, '').replace('4,000', '3,900');
+  const r = a.run('deskApprove', p.id, 0, p.to, p.m.subjects[0], cut); assert.equal(r.approved, true); for (const x of [/media kit link/, /mailing address/, /don't match Settings/]) assert.match(r.warnings.join(), x); assert.equal(a.run('deskOpen', p.id).open.Body, cut);
+});
+test('settings: an approved email with old details loses its Gmail link until you approve it again', () => {
+  const a = live(), p = prep(a, 'Commodity'); a.set('Instagram followers', 4340); let o = a.run('deskOpen', p.id); assert.equal(o.pending.links, null); assert.match(o.pending.errors.join(), /changed Settings after approving/); assert.match(o.open.Body, /4,340/);
+  const r = a.run('deskApprove', p.id, 0, p.to, o.open.Subject, o.open.Body); assert.equal(r.approved, true); assert.match(params(r.links.compose).body, /4,340/); assert.equal(a.run('deskLoad').sentToday, 1);
+  // If the old one had already gone out, you can still say so, and the record keeps what was really sent.
+  a.set('Instagram followers', 4400); a.run('deskMarkSent', p.r.messageId); assert.match(a.ctx.table_('Outbox').rows[0].Body, /4,340/);
+});
+test('settings: every template, first email and follow-ups, matches a fresh build after a change', () => {
+  const a = live(), s1 = a.ctx.settings_(), s2 = { ...s1, 'Instagram followers': 5123, 'TikTok followers': 2001, 'TikTok handle': '@tt', 'Media kit or portfolio link': 'https://example.com/?a=$1&b=$&', 'Mailing address (footer)': '9 $& Road' }; let n = 0;
+  for (const b of a.ctx.table_('Brands').rows.filter(b => b.Hook)) for (const template of Object.keys(a.ctx.TEMPLATES)) for (const step of [0, 1, 2]) for (const known of [true, false]) {
+    if (!known && s1['Mailing address (footer)']) s1['Mailing address (footer)'] = ''; if (known) s1['Mailing address (footer)'] = 'PO Box 1';
+    const old = a.ctx.generateMessage_(b, s1, { template, step }), want = a.ctx.generateMessage_(b, s2, { template, step }), got = a.ctx.refreshText_(old.subjects[0], old.body, known ? a.ctx.settingsText_(s1, step, false) : null, a.ctx.settingsText_(s2, step, false)); if (got.body !== want.body) assert.equal(got.body, want.body, b.Brand + template + step + known); n++;
+  }
+  assert.ok(n >= 6000, String(n));
+});

@@ -16,6 +16,8 @@ You need a computer with Chrome (not the phone app).
    - **TikTok handle**, if you want it in your signature.
    - **Mailing address (footer)**. Read [why](docs/RULES.md#email-law) before deciding.
 
+You can change these any time. Emails you haven't sent yet pick up the new details, and one you'd already approved needs approving again.
+
 ## Send your first email
 
 1. Open the desk. The list on the left shows what's up next.
@@ -86,6 +88,6 @@ To update later, download the new `OpenDoor.html` and open it in the same Chrome
 
 ## What has and hasn't been tested
 
-22 automated tests pass, and so do two full click-throughs in a real browser. One opens the actual `OpenDoor.html` from disk. It writes, approves and logs emails, closes Chrome, comes back nine days later for the follow-up, backs up, wipes the data and restores it.
+26 automated tests pass, and so do two full click-throughs in a real browser. One opens the actual `OpenDoor.html` from disk. It writes, approves and logs emails, closes Chrome, comes back nine days later for the follow-up, backs up, wipes the data and restores it.
 
 Not tested: a real email through your real Gmail. Your first test email does that, which is why TEST MODE starts on.

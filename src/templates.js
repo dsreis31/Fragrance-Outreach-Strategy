@@ -65,6 +65,42 @@ function fill_(text, map) { return text.replace(/\{\{(\w+)\}\}/g, function (m, k
 function count_(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 function displayBrand_(b) { return str_(b.Brand).replace(/\s*\(.*\)\s*$/, ''); }
 
+/** Every piece of a message that comes from Settings. Saved with each draft, so it can be swapped when Settings change. */
+function settingsText_(settings, step, form) {
+  var name = str_(settings['Your name']), creator = str_(settings['Creator brand']), ig = str_(settings['Instagram handle']), tt = str_(settings['TikTok handle']), counts = '';
+  if (!step && isYes_(settings['Include follower counts in first email'])) {
+    counts = 'For reference, I\'m at about ' + count_(settings['Instagram followers']) + ' followers on Instagram' + (Number(settings['TikTok followers']) ? ' and ' + count_(settings['TikTok followers']) + ' on TikTok' : '') + '.';
+    if (ig) counts += ' The work is at instagram.com/' + ig.replace(/^@/, '') + '.';
+  }
+  var sign = [name, creator + (ig ? ' | Instagram ' + ig : '') + (tt ? ' | TikTok ' + tt : ''), str_(settings['Media kit or portfolio link']), form ? '' : str_(settings['Mailing address (footer)'])].filter(Boolean).join('\n');
+  return { name: name, creator: creator, counts: counts, sign: sign };
+}
+/**
+ * Brings an unsent email up to date with Settings and leaves everything else you wrote alone.
+ * used = the settingsText_ it was saved with, or null for a draft saved before that was recorded.
+ */
+function refreshText_(subject, body, used, now) {
+  if (used && JSON.stringify(used) === JSON.stringify(now)) return { subject: subject, body: body };
+  var parts = body.split(/\n{2,}/), old = used || { name: now.name, creator: now.creator, counts: null, sign: null }, COUNTS = '\u0001', SIGN = '\u0002';
+  if (old.counts !== now.counts) {
+    var at = parts.findIndex(function (p) { return p === old.counts || /^For reference, I'm at about [\d,]+ followers on Instagram/.test(p); });
+    if (at >= 0) parts[at] = parts[at].replace(/^For reference, I'm at about [\d,]+ followers on Instagram(?: and [\d,]+ on TikTok)?\.(?: The work is at instagram\.com\/[\w.]+\.)?/, COUNTS);
+    else if (old.counts === '') { at = parts.findIndex(function (p) { return /won't write again/.test(p); }); parts.splice(at < 0 ? parts.length - 1 : at, 0, COUNTS); }   // Just switched on. If you deleted the line yourself, it stays deleted.
+  }
+  if (old.sign !== now.sign) for (var i = parts.length - 1; i > 0; i--) {
+    var lines = parts[i].split('\n').map(function (l) { return l.trim(); });
+    if (lines[0] !== old.name || !lines[1] || lines[1].indexOf(old.creator) !== 0) continue;
+    var known = (old.sign || '').split('\n').concat(now.sign.split('\n'));
+    parts[i] = [SIGN].concat(lines.slice(2).filter(function (l) { return l && known.indexOf(l) < 0; })).join('\n'); break;   // Lines you added stay.
+  }
+  var rename = function (t) {
+    [['creator', old.creator, now.creator], ['name', old.name, now.name]].forEach(function (r) { if (r[1] && r[1] !== r[2]) t = t.replace(new RegExp('(^|[^\\w@/])' + r[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\w)', 'g'), function (m, before) { return before + r[2]; }); });
+    return t;
+  };
+  var text = parts.map(function (p) { return rename(p).replace(COUNTS, function () { return now.counts; }).replace(SIGN, function () { return now.sign; }).trim(); }).filter(Boolean).join('\n\n');
+  return { subject: rename(subject), body: text };
+}
+
 /** Returns {template, subjects:[...], body}. variant picks which subject goes first. */
 function generateMessage_(brand, settings, opts) {
   opts = opts || {};
@@ -78,22 +114,15 @@ function generateMessage_(brand, settings, opts) {
     terms: 'If something is gifted, I say so on camera, and the opinion stays mine.' };
   map.hook = str_(brand.Hook) || '[[Write one or two sentences only ' + name + ' could receive. Start here: ' + (str_(brand['Contact Page']) || str_(brand.Website) || 'their About page') + ']]';
   map.angle = str_(brand.Angle) || fill_(t.angle, map);
-  var ig = str_(settings['Instagram handle']), tt = str_(settings['TikTok handle']), counts = '';
-  if (step === 0 && isYes_(settings['Include follower counts in first email'])) {
-    counts = 'For reference, I\'m at about ' + count_(settings['Instagram followers']) + ' followers on Instagram' + (Number(settings['TikTok followers']) ? ' and ' + count_(settings['TikTok followers']) + ' on TikTok' : '') + '.';
-    if (ig) counts += ' The work is at instagram.com/' + ig.replace(/^@/, '') + '.';
-  }
+  var mine = settingsText_(settings, step, form);
   var src = step ? FOLLOWUPS[step] : t;
   if (!src) throw new Error('There is no follow-up number ' + step + '.');
   var parts = ['Hi ' + (person || name + ' team') + ',', fill_(src.body, map)];
-  if (counts) parts.push(counts);
+  if (mine.counts) parts.push(mine.counts);
   // Only a general inbox needs this. A press desk is already the right person, and two templates ask it themselves.
   var close = !step && contactRoute_(brand).type === 'General inbox' && ['GULF', 'NOPROGRAM'].indexOf(key) < 0 ? 'If someone else handles this, I\'d appreciate being pointed their way. ' : '';
   if (!form) parts.push(close + 'If it\'s not for you, just say so and I won\'t write again.');
-  var sign = [map.name, map.creator + (ig ? ' | Instagram ' + ig : '') + (tt ? ' | TikTok ' + tt : '')];
-  if (str_(settings['Media kit or portfolio link'])) sign.push(str_(settings['Media kit or portfolio link']));
-  if (!form && str_(settings['Mailing address (footer)'])) sign.push(str_(settings['Mailing address (footer)']));
-  parts.push(sign.join('\n'));
+  parts.push(mine.sign);
   var subs = src.subjects.map(function (s) { return fill_(s, map); }), v = (Number(opts.variant) || 0) % subs.length;
   return { template: key, label: step ? 'Follow-up ' + step : t.label, subjects: subs.slice(v).concat(subs.slice(0, v)), body: parts.join('\n\n') };
 }
