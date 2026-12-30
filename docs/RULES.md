@@ -8,7 +8,7 @@ You send every email yourself, from Gmail, so Gmail's limits apply. It stops you
 
 Google asks senders to keep spam complaints [below 0.1% and never reach 0.3%](https://support.google.com/mail/answer/14229414?hl=en). At your volume a single complaint counts, so relevance is your best protection.
 
-**Why the tool has no Gmail access.** Google lists full Gmail access as a [restricted permission](https://support.google.com/cloud/answer/13464325), and Google may block unverified scripts that ask for it. This one asks only for its own spreadsheet.
+**Why the tool has no Gmail access.** Google lists full Gmail access as a [restricted permission](https://support.google.com/cloud/answer/13464325), and Google may block unverified scripts that ask for it. This one runs in your browser and asks for nothing.
 
 ## Email law
 

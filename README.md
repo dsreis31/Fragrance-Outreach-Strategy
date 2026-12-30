@@ -1,27 +1,24 @@
 # Operation Open Door
 
-A free outreach desk for DiogoScents: a brand database, personal pitches, approval before every send, follow-ups and honest numbers. It runs inside one Google Sheet with your own Gmail. No paid tools.
+A free outreach desk for DiogoScents: a brand database, personal pitches, approval before every send, follow-ups and honest numbers. It's one file you open in Chrome, and you send from your own Gmail. No paid tools, no sign-in, no permissions.
 
-> **This repository is public.** Your replies, results and mailing address live only in your private Google Sheet. Never commit an export of it here.
+> **This repository is public.** Your replies, results and mailing address live only in your browser and your backup files. Never commit a backup here.
 
 ## Set it up
 
-You need a computer (not the phone app) and the Google account you want brands to hear from.
+You need a computer with Chrome (not the phone app).
 
-1. Open [sheets.new](https://sheets.new) and name the sheet **Open Door**.
-2. In that sheet's menu, choose **Extensions > Apps Script**. Delete the sample code.
-3. Open [`dist/OpenDoor.gs`](dist/OpenDoor.gs) here, use GitHub's copy button, paste it into the editor and save.
-4. Check that the dropdown at the top says **setup**, then click **Run**. Google asks for permission to see and manage this one spreadsheet and to show the desk window. It doesn't ask for your email.
-   - If you see "Google hasn't verified this app", that's because the app is your own private copy. Choose **Advanced**, then **Go to (project name)**, then allow.
-5. Go back to the sheet and reload the page. An **Open Door** menu appears, and the Brands tab holds 217 brands.
-6. In the **Settings** tab, fill in:
+1. Open [`dist/OpenDoor.html`](dist/OpenDoor.html) and click GitHub's **Download raw file** button.
+2. Move the file somewhere you'll find it, like your desktop.
+3. Double-click it. If it opens in another browser, right-click it and choose **Open with > Chrome**. The desk opens with 217 brands.
+4. Click **Settings** and fill in:
    - **Follower counts**, and the date you checked them.
    - **TikTok handle**, if you want it in your signature.
    - **Mailing address (footer)**. Read [why](docs/RULES.md#email-law) before deciding.
 
 ## Send your first email
 
-1. **Open Door > Open the outreach desk.** The list on the left shows what's up next.
+1. Open the desk. The list on the left shows what's up next.
 2. Pick a brand. Open its contact page and the page behind the opener. Read them.
 3. If the address is there, click **I saw it on their page. Confirm.**
 4. Edit the opener and the idea until they sound like you. Click **Build the message**.
@@ -39,12 +36,15 @@ You need a computer (not the phone app) and the Google account you want brands t
 2. Answer people first. The desk drafts answers for common situations.
 3. Send the follow-ups that are due.
 4. Send the day's first emails from [the schedule](docs/FIRST_100.md).
+5. Click **Back up > Download backup** and put the file in Google Drive.
+
+**Your data is saved in Chrome on this one computer.** Clearing Chrome's cookies and site data deletes it. The backup is how you get it back, or move to another computer. Always use the same Chrome profile, and never an Incognito window.
 
 **The tool can't see your email.** It only knows what you click, so **I sent it** and **What happened?** matter.
 
 ## Log what happens
 
-Open the brand and use **What happened?** for the result, or **Log a product they sent** when a box arrives. The product form gives you the disclosure to use. The Dashboard tab keeps the numbers and writes sentences you can say on camera.
+Open the brand and use **What happened?** for the result, or **Log a product they sent** when a box arrives. The product form gives you the disclosure to use. **Numbers** keeps score and writes sentences you can say on camera.
 
 ## What the tool refuses to do
 
@@ -61,13 +61,16 @@ It never sends anything itself, and it won't open a Gmail draft that would:
 
 | You see | Do this |
 |---|---|
-| "This app is blocked" | You probably have an older copy of the code. Paste the current `OpenDoor.gs` over it, save and run **setup** again. If it still happens, check whether your account has [Advanced Protection](https://support.google.com/accounts/answer/7539956), which can block personal scripts. |
-| "This script isn't attached to a spreadsheet" | Open your sheet, choose **Extensions > Apps Script** there, and paste the code into that editor. |
-| Gmail opens in the wrong account | Use a Chrome window where only the right account is signed in. |
-| "Column is missing" | Open Door > Set up / repair sheets |
-| No Open Door menu | Reload the sheet and wait a few seconds |
+| The desk is empty or your brands are reset | You're probably in another browser or Chrome profile. Go back to the usual one, or click **Back up** and bring in your latest backup. |
+| "This page can't save anything here" | You're looking at a preview. Download the file and open it in Chrome. |
+| "Your saved data can't be read" | Click **Back up** and bring in your latest backup. |
+| Gmail opens in the wrong account | Use a Chrome profile where only the right account is signed in. |
 
-To update the code later, paste the new `OpenDoor.gs` over the old one. Your data stays.
+To update later, download the new `OpenDoor.html` and open it in the same Chrome profile. Your data stays.
+
+**Want it in Google Sheets?** Click **Back up > Download brands for Google Sheets**, then choose **File > Import** in a new sheet. That's a copy to look at; the desk doesn't read it back.
+
+**Google Sheets version:** `dist/OpenDoor.gs` is the same desk running inside a Google Sheet through Apps Script. Some Google accounts refuse it with "This app is blocked". You don't need it.
 
 ## What's here
 
@@ -79,8 +82,10 @@ To update the code later, paste the new `OpenDoor.gs` over the old one. Your dat
 | [`docs/TEMPLATES.md`](docs/TEMPLATES.md) | All ten templates, follow-ups and reply scripts |
 | [`docs/RULES.md`](docs/RULES.md) | Gmail limits, email law, FTC disclosure, with sources |
 | [`data/brands.csv`](data/brands.csv) | The brand database |
-| `src/`, `tools/`, `test/` | Source code. `node tools/build.js` rebuilds `dist/`; `node --test test/run.test.js` runs the tests. |
+| `src/`, `tools/`, `test/` | Source code. `node tools/build.js` rebuilds `dist/`; `node --test test/run.test.js`, `node test/desk.e2e.js` and `node test/local.e2e.js` run the tests. |
 
 ## What has and hasn't been tested
 
-22 automated tests and a full click-through in a real browser pass. They cover import, duplicates, writing, approval, Gmail links, sending rules, follow-up dates, reply searches, the dashboard and saved data. They run against a **simulated** Google account. The first run in a real one will be yours, which is why TEST MODE starts on.
+22 automated tests pass, and so do two full click-throughs in a real browser. One opens the actual `OpenDoor.html` from disk. It writes, approves and logs emails, closes Chrome, comes back nine days later for the follow-up, backs up, wipes the data and restores it.
+
+Not tested: a real email through your real Gmail. Your first test email does that, which is why TEST MODE starts on.

@@ -3,3 +3,5 @@ private/
 *export*.csv
 node_modules/
 __pycache__/
+open-door-backup-*.json
+open-door-brands-*.csv

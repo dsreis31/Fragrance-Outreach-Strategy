@@ -260,8 +260,8 @@ function deskCloseOut() {
 }
 
 /* ---------- dashboard ---------- */
-function refreshDashboard() {
-  var brands = table_(SHEETS.BRANDS).rows, now = new Date(), s = computeStats_(brands, table_(SHEETS.OUTBOX).rows, table_(SHEETS.GIFTS).rows, now), sh = sheet_(SHEETS.DASH);
+function dashboard_() {
+  var brands = table_(SHEETS.BRANDS).rows, now = new Date(), s = computeStats_(brands, table_(SHEETS.OUTBOX).rows, table_(SHEETS.GIFTS).rows, now);
   var rows = [['OPERATION OPEN DOOR', '', ''], ['Updated', now, ''], ['', '', '']];
   Object.keys(s).forEach(function (k) { rows.push([k, s[k] === null ? 'n/a yet' : /rate$/.test(k) ? Math.round(s[k] * 1000) / 10 + '%' : s[k], '']); });
   rows.push(['', '', ''], ['WHAT\'S WORKING', 'Contacted', 'Replied / positive']);
@@ -270,6 +270,36 @@ function refreshDashboard() {
     Object.keys(g).sort().forEach(function (k) { rows.push([k, g[k][0], g[k][1] + ' / ' + g[k][2]]); });
   });
   rows.push(['', '', ''], ['NUMBERS YOU CAN SAY ON CAMERA', '', '']); cameraLines_(s).forEach(function (l) { rows.push([l, '', '']); });
-  sh.clearContents(); sh.getRange(1, 1, rows.length, 3).setValues(rows); sh.setColumnWidth(1, 300); sh.getRange(1, 1).setFontSize(16).setFontWeight('bold');
-  return s;
+  return { rows: rows, stats: s };
+}
+function refreshDashboard() {
+  var d = dashboard_(), sh = sheet_(SHEETS.DASH);
+  sh.clearContents(); sh.getRange(1, 1, d.rows.length, 3).setValues(d.rows); sh.setColumnWidth(1, 300); sh.getRange(1, 1).setFontSize(16).setFontWeight('bold');
+  return d.stats;
+}
+function deskNumbers() { return out_(dashboard_().rows.slice(3)); }
+
+/* ---------- settings ---------- */
+var SETTING_KIND = { 'TEST MODE': 'ON|OFF', 'Require mailing address': 'YES|NO', 'Include follower counts in first email': 'YES|NO', 'Follower counts checked on': 'date', 'Media kit or portfolio link': 'link',
+  'Instagram followers': 'number', 'TikTok followers': 'number', 'Daily limit (first emails + follow-ups)': 'number', 'Follow-up 1 after (business days)': 'number', 'Follow-up 2 after (business days)': 'number', 'Close out after (business days)': 'number' };
+function deskSettings() {
+  var s = settings_();
+  return out_(Object.keys(DEFAULT_SETTINGS).map(function (k) { var kind = SETTING_KIND[k] || 'text', v = s[k]; return { name: k, kind: kind, note: SETTING_NOTES[k] || '', value: kind === 'date' ? (toDate_(v) ? isoDay_(toDate_(v)) : '') : kind.indexOf('|') > 0 ? kind.split('|')[isYes_(v) ? 0 : 1] : str_(v) }; }));
+}
+function deskSaveSettings(values) {
+  return locked_(function () {
+    var clean = {}, sh = sheet_(SHEETS.SETTINGS), names = sh.getDataRange().getValues().map(function (r) { return str_(r[0]); });
+    Object.keys(values).forEach(function (k) {
+      if (!(k in DEFAULT_SETTINGS)) throw new Error('There is no setting called ' + k + '.');
+      var kind = SETTING_KIND[k] || 'text', v = str_(values[k]).replace(/\s+/g, ' ');
+      if (kind === 'number') { v = Number(v.replace(/,/g, '')); if (!str_(values[k]) || !(v >= 0) || v % 1) throw new Error(k + ' has to be a whole number.'); if (/limit|after/.test(k) && v < 1) throw new Error(k + ' has to be at least 1.'); if (/limit/.test(k) && v > HARD_DAILY_CAP) throw new Error('The daily limit can\'t go above ' + HARD_DAILY_CAP + '.'); }
+      else if (kind === 'date') { if (v && !toDate_(v)) throw new Error(k + ' has to be a date.'); }
+      else if (kind === 'link') { if (v && !/^https?:\/\//.test(v)) throw new Error(k + ' has to start with https://'); }
+      else if (kind.indexOf('|') > 0) { if (kind.split('|').indexOf(v) < 0) throw new Error(k + ' has to be ' + kind.replace('|', ' or ') + '.'); }
+      else if (!v && /^(Your name|Creator brand|Instagram handle)$/.test(k)) throw new Error(k + ' can\'t be empty.');
+      clean[k] = v;
+    });
+    Object.keys(clean).forEach(function (k) { sh.getRange(names.indexOf(k) + 1, 2).setValue(safeCell_(clean[k])); });
+    log_('SETTINGS', null, Object.keys(clean).join(', ')); return true;
+  });
 }
