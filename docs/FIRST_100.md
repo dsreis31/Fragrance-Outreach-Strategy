@@ -11,98 +11,98 @@ Order comes from the priority score, with a boost for brands that already have a
 | Tue Jan 5 | Carner Barcelona | Spain | 94 | [Influencer inbox](https://carnerbarcelona.com/en-us/pages/legal-notice-1) | Ready | Thu Jan 14 |
 | Tue Jan 5 | Afnan | United Arab Emirates | 85 | [Creator form](https://afnan.com/pages/contact-us) | Ready | n/a |
 | Tue Jan 5 | Imaginary Authors | United States | 89 | [Influencer inbox](https://imaginaryauthors.com/pages/contact-us) | Ready | Thu Jan 14 |
+| Wed Jan 6 | Paris Corner | United Arab Emirates | 80 | [Creator form](https://www.pariscornerperfumes.com/pages/contact) | Ready | n/a |
 | Wed Jan 6 | Maison Louis Marie | United States | 85 | [Influencer inbox](https://maisonlouismarie.com/pages/contact-us) | Ready | Fri Jan 15 |
+| Wed Jan 6 | Emper | United Arab Emirates | 76 | [Creator form](https://us.emperperfumes.com/pages/contact) | Ready | n/a |
+| Wed Jan 6 | Boy Smells | United States | 82 | [Influencer inbox](https://boysmells.com/pages/faq) | Ready | Fri Jan 15 |
 | Wed Jan 6 | D.S. & Durga | United States | 81 | [Influencer inbox](https://www.dsanddurga.com/pages/contact) | Ready | Fri Jan 15 |
-| Wed Jan 6 | Goldfield & Banks | Australia | 80 | [Creator form](https://eu.goldfieldandbanks.com/pages/content-creators) | Ready | n/a |
-| Wed Jan 6 | Perfumehead | United States | 77 | [Press inbox](https://perfumehead.com/pages/contact) | Ready | Fri Jan 15 |
-| Wed Jan 6 | Paris Corner | United Arab Emirates | 80 | [Creator form](https://www.pariscornerperfumes.com/pages/contact) | Write one | n/a |
-| Thu Jan 7 | ARQUISTE | United States | 76 | [Press inbox](https://arquiste.com/pages/contact-us) | Ready | Mon Jan 18 |
-| Thu Jan 7 | Vilhelm Parfumerie | France | 76 | [Press inbox](https://us.vilhelmparfumerie.com/pages/contact-us) | Ready | Mon Jan 18 |
-| Thu Jan 7 | GRANHAND | South Korea | 61 | [General inbox](https://en.granhand.com/board/index.html) | Ready | Mon Jan 18 |
-| Thu Jan 7 | BORNTOSTANDOUT | South Korea | 60 | [General inbox](https://borntostandout.com/en-us/products/dgaf) | Ready | Mon Jan 18 |
-| Thu Jan 7 | Régime des Fleurs | United States | 74 | [Press inbox](https://regimedesfleurs.com/pages/contact) | Ready | Mon Jan 18 |
-| Fri Jan 8 | Parfums Dusita | France | 74 | [Press inbox](https://www.parfumsdusita.com/contact-us) | Ready | Tue Jan 19 |
-| Fri Jan 8 | Taif Al Emarat | United Arab Emirates | 65 | [General inbox](https://us.taifalemarat.com/en/contact) | Ready | Tue Jan 19 |
-| Fri Jan 8 | Reef Perfumes | Saudi Arabia | 65 | [General inbox](https://reefperfumes.com/en/%D8%A7%D8%AA%D8%B5%D9%84-%D8%A8%D9%86%D8%A7/page-1076057471) | Ready | Tue Jan 19 |
-| Fri Jan 8 | Emper | United Arab Emirates | 76 | [Creator form](https://us.emperperfumes.com/pages/contact) | Write one | n/a |
-| Fri Jan 8 | Boy Smells | United States | 82 | [Influencer inbox](https://boysmells.com/pages/faq) | Write one | Tue Jan 19 |
-| Mon Jan 11 | Jorum Studio | United Kingdom | 69 | [Press inbox](https://www.jorumstudio.com/press) | Ready | Wed Jan 20 |
-| Mon Jan 11 | Sarah Baker Perfumes | United Kingdom | 69 | [Press inbox](https://www.sarahbakerperfumes.com/pages/contact) | Ready | Wed Jan 20 |
-| Mon Jan 11 | Maya Njie | United Kingdom | 69 | [Press inbox](https://www.mayanjie.com/pages/contact) | Ready | Wed Jan 20 |
-| Mon Jan 11 | ELOREA | United States | 68 | [General inbox](https://elorea.com/pages/contact-us) | Ready | Wed Jan 20 |
-| Mon Jan 11 | Ffern | United Kingdom | 67 | [Press inbox](https://ffern.co/press) | Ready | Wed Jan 20 |
-| Mon Jan 11 | Burberry (Coty) | United Kingdom | 67 | [Influencer inbox](https://www.coty.com/contact-us) | Ready | Wed Jan 20 |
-| Tue Jan 12 | Miller Harris | United Kingdom | 78 | [Creator form](https://www.millerharris.com/pages/contact-us) | Write one | n/a |
-| Tue Jan 12 | Juliette Has a Gun | France | 78 | [Creator form](https://www.juliettehasagun.com/en/pages/influence-fr) | Write one | n/a |
-| Tue Jan 12 | Ideo Parfumeurs | Lebanon | 66 | [General inbox](https://www.ideoparfumeurs.com/pages/find-us) | Ready | Thu Jan 21 |
-| Tue Jan 12 | Libertine Fragrance | Canada | 77 | [Creator form](https://www.libertinefragrance.com/) | Write one | n/a |
-| Tue Jan 12 | Atelier des Ors | France | 65 | [Press inbox](https://atelierdesors.com/en-intl/pages/presse) | Ready | Thu Jan 21 |
-| Tue Jan 12 | PHLUR | United States | 76 | [Creator form](https://phlur.com/pages/contact-us) | Write one | n/a |
-| Wed Jan 13 | Hendley Perfumes | United States | 64 | [General inbox](https://www.hendleyperfumes.com/about) | Ready | Fri Jan 22 |
-| Wed Jan 13 | Ormonde Jayne | United Kingdom | 64 | [Press inbox](https://us.ormondejayne.com/pages/contact) | Ready | Fri Jan 22 |
-| Wed Jan 13 | Floris London | United Kingdom | 64 | [Press inbox](https://www.florislondon.com/pages/contact-us) | Ready | Fri Jan 22 |
-| Wed Jan 13 | Essential Parfums | France | 63 | [General inbox](https://us.essentialparfums.com/products/bois-imperial-perfume-extract-spray-30-ml) | Ready | Fri Jan 22 |
-| Wed Jan 13 | Snif | United States | 74 | [Creator form](https://snif.co/pages/contact-us) | Write one | n/a |
-| Wed Jan 13 | Penhaligon's | United Kingdom | 74 | [Creator form](https://www.penhaligons.com/uk/en/affiliation) | Write one | n/a |
-| Thu Jan 14 | Stora Skuggan | Sweden | 61 | [General inbox](https://www.storaskuggan.com/pages/contact) | Ready | Mon Jan 25 |
-| Thu Jan 14 | Theodoros Kalotinis | Greece | 61 | [General inbox](https://www.theodoroskalotinis.com/en/contact-us/) | Ready | Mon Jan 25 |
-| Thu Jan 14 | Bombay Perfumery | India | 61 | [General inbox](https://www.bombayperfumery.com/pages/about-us) | Ready | Mon Jan 25 |
-| Thu Jan 14 | Velixir | Indonesia | 61 | [General inbox](https://velixirparfums.com/pages/contact) | Ready | Mon Jan 25 |
-| Thu Jan 14 | NONFICTION | South Korea | 58 | [General inbox](https://int.nonfiction.com/pages/accessibility-statement) | Write one | Mon Jan 25 |
-| Thu Jan 14 | Experimental Perfume Club | United Kingdom | 59 | [General inbox](https://experimentalperfumeclub.com/press/) | Ready | Mon Jan 25 |
-| Fri Jan 15 | Electimuss | United Kingdom | 69 | [Creator form](https://www.electimuss.com/pages/collaborations) | Write one | n/a |
-| Fri Jan 15 | Ramón Monegal | Spain | 69 | [General inbox](https://us.ramonmonegal.com/contact/) | Write one | Tue Jan 26 |
-| Fri Jan 15 | XINÚ | Mexico | 69 | [Press inbox](https://xinu.mx/) | Write one | Tue Jan 26 |
-| Fri Jan 15 | Nasomatto | Netherlands | 67 | [Press inbox](https://nasomatto.com/pages/contact) | Write one | Tue Jan 26 |
-| Fri Jan 15 | Heretic Parfum | United States | 66 | [General inbox](https://hereticparfum.com/pages/contact) | Write one | Tue Jan 26 |
-| Fri Jan 15 | Memo Paris | France | 66 | [Press inbox](https://us.memoparis.com/apps/help-center) | Write one | Tue Jan 26 |
-| Tue Jan 19 | PARFUM SATORI | Japan | 66 | [General inbox](https://parfum-satori.com/?mode=f38&tid=18) | Write one | Thu Jan 28 |
-| Tue Jan 19 | ISAK Fragrances | India | 66 | [General inbox](https://www.isakfragrances.com/en-us/blogs/press-mentions) | Write one | Thu Jan 28 |
-| Tue Jan 19 | Lattafa | United Arab Emirates | 58 | [General inbox](https://www.lattafa-usa.com/pages/contact) | Write one | Thu Jan 28 |
-| Tue Jan 19 | Armaf | United Arab Emirates | 58 | [General inbox](https://armaf.com/pages/about-us) | Write one | Thu Jan 28 |
-| Tue Jan 19 | Une Nuit Nomade | France | 65 | [Press inbox](https://www.unenuitnomade.com/press-room) | Write one | Thu Jan 28 |
-| Tue Jan 19 | Marissa Zappas | United States | 62 | [Contact page](https://marissazappas.com/pages/contact) | Write one | n/a |
-| Wed Jan 20 | Fulton & Roark | United States | 64 | [General inbox](https://fultonandroark.com/pages/contact) | Write one | Fri Jan 29 |
-| Wed Jan 20 | Ex Nihilo | France | 64 | [Press inbox](https://ex-nihilo-paris.com/contact) | Write one | Fri Jan 29 |
-| Wed Jan 20 | Universal Flowering | Canada | 62 | [Contact page](https://www.universalflowering.com/pages/about) | Write one | n/a |
-| Wed Jan 20 | Maison Francis Kurkdjian | France | 62 | [Press inbox](https://www.franciskurkdjian.com/int-en/contact-us.html) | Write one | Fri Jan 29 |
-| Wed Jan 20 | Arabian Oud | Saudi Arabia | 54 | [Contact page](https://us.arabianoud.com/en/contact-us/page-216901179) | Write one | n/a |
-| Wed Jan 20 | Olfactory NYC | United States | 60 | [Contact page](https://www.olfactorynyc.com/pages/contact) | Write one | n/a |
-| Thu Jan 21 | Clive Christian | United Kingdom | 60 | [Press inbox](https://www.clivechristian.com/pages/contacts) | Write one | Mon Feb 1 |
-| Thu Jan 21 | Ajmal | United Arab Emirates | 52 | [Contact page](https://us.ajmal.com/pages/contact) | Write one | n/a |
-| Thu Jan 21 | Tauer Perfumes | Switzerland | 59 | [General inbox](https://tauerperfumes.com/pages/shipping-information) | Write one | Mon Feb 1 |
-| Thu Jan 21 | Meo Fusciuni | Italy | 59 | [General inbox](https://www.meofusciuni.com/en/contacts/) | Write one | Mon Feb 1 |
-| Thu Jan 21 | Granado | Brazil | 59 | [Press inbox](https://suporte.granado.com.br/hc/pt-br/articles/115007460147-Parcerias-de-Marketing-Eventos) | Write one | Mon Feb 1 |
-| Thu Jan 21 | Olympic Orchids | United States | 58 | [Contact page](https://olympicorchids.com/?page_id=33) | Write one | n/a |
-| Fri Jan 22 | Fragrance World | United Arab Emirates | 51 | [General inbox](https://fragranceworld.ae/contact-us/) | Write one | Tue Feb 2 |
-| Fri Jan 22 | Swiss Arabian | United Arab Emirates | 51 | [General inbox](https://swissarabian.com/pages/contact-us) | Write one | Tue Feb 2 |
-| Fri Jan 22 | Solstice Scents | United States | 58 | [Contact page](https://www.solsticescents.com/CONTACT-US_ep_55.html) | Write one | n/a |
-| Fri Jan 22 | Dixit & Zak | United States | 58 | [Contact page](https://dixitandzak.com/pages/contact) | Write one | n/a |
-| Fri Jan 22 | Parfums de Marly | France | 58 | [Contact page](https://support.parfums-de-marly.com/hc/en-us/articles/43716675911569-Press-and-Influence) | Write one | n/a |
-| Fri Jan 22 | Nishane | Turkey | 58 | [General inbox](https://nishane.com/contact-us/) | Write one | Tue Feb 2 |
-| Mon Jan 25 | Stéphane Humbert Lucas | France | 57 | [General inbox](https://stephanehumbertlucas.com/policies/contact-information) | Write one | Wed Feb 3 |
-| Mon Jan 25 | Laboratorio Olfattivo | Italy | 57 | [General inbox](https://www.laboratorioolfattivo.com/en/product/sample-kit-edp/) | Write one | Wed Feb 3 |
-| Mon Jan 25 | Map of the Heart | Australia | 57 | [General inbox](https://mapoftheheart.com/pages/contact) | Write one | Wed Feb 3 |
-| Mon Jan 25 | Ahmed Al Maghribi | United Arab Emirates | 49 | [General inbox](https://ksa.ahmedalmaghribi.com/en/contact) | Write one | Wed Feb 3 |
-| Mon Jan 25 | 4160 Tuesdays | United Kingdom | 55 | [Contact page](https://www.4160tuesdays.com/about-us.html) | Write one | n/a |
-| Mon Jan 25 | Fugazzi | Netherlands | 55 | [Contact page](https://fugazzifragrances.com/pages/contact) | Write one | n/a |
-| Tue Jan 26 | Riiffs | United Arab Emirates | 49 | [General inbox](https://in.riiffsperfumes.com/pages/contact) | Write one | Thu Feb 4 |
-| Tue Jan 26 | BDK Parfums | France | 54 | [Contact page](https://us.bdkparfums.com/pages/contact) | Write one | n/a |
-| Tue Jan 26 | Oullu | Indonesia | 53 | [Contact page](https://www.oullu.id/) | Write one | n/a |
-| Tue Jan 26 | Birkholz | Germany | 51 | [Contact page](https://www.birkholz-perfumes.com/en/pages/contact) | Write one | n/a |
-| Tue Jan 26 | NEST New York | United States | 48 | [Contact page](https://www.nestnewyork.com/pages/contact) | Write one | n/a |
-| Tue Jan 26 | Skylar | United States | 48 | [Contact page](https://support.skylar.com/hc/en-us/requests/new) | Write one | n/a |
-| Wed Jan 27 | Laverne | Saudi Arabia | 49 | [General inbox](https://laverne.com/en/customers-service/page-2122400225) | Write one | Fri Feb 5 |
-| Wed Jan 27 | Mind Games | United States | 56 | [General inbox](https://www.mindgamesfragrance.com/pages/contact) | Write one | Fri Feb 5 |
-| Wed Jan 27 | Houbigant | France | 56 | [General inbox](https://us.houbigant-parfum.com/pages/contact-us) | Write one | Fri Feb 5 |
-| Wed Jan 27 | Salle Privée | Netherlands | 55 | [General inbox](https://www.salle-privee.com/pages/contact) | Write one | Fri Feb 5 |
-| Wed Jan 27 | Nobile 1942 | Italy | 55 | [General inbox](https://www.nobile1942.it/en/contacts) | Write one | Fri Feb 5 |
-| Wed Jan 27 | Trudon | France | 48 | [Contact page](https://trudon.com/us_en/contact/) | Write one | n/a |
-| Thu Jan 28 | Matière Première | France | 47 | [Contact page](https://matiere-premiere.com/en/pages/contact) | Write one | n/a |
-| Fri Jan 29 | L'Occitane au Brésil | Brazil | 55 | [Press inbox](https://br.loccitaneaubresil.com/pt-br/imprensa.html) | Write one | Tue Feb 9 |
-| Fri Jan 29 | Xerjoff | Italy | 54 | [General inbox](https://xerjoff.com/) | Write one | Tue Feb 9 |
-| Fri Jan 29 | Björk & Berries | Sweden | 53 | [General inbox](https://eu.bjorkandberries.com/) | Write one | Tue Feb 9 |
-| Tue Feb 2 | Dossier | United States | 52 | [General inbox](https://dossier.co/pages/contact) | Write one | Thu Feb 11 |
+| Thu Jan 7 | Goldfield & Banks | Australia | 80 | [Creator form](https://eu.goldfieldandbanks.com/pages/content-creators) | Ready | n/a |
+| Thu Jan 7 | Miller Harris | United Kingdom | 78 | [Creator form](https://www.millerharris.com/pages/contact-us) | Ready | n/a |
+| Thu Jan 7 | Juliette Has a Gun | France | 78 | [Creator form](https://www.juliettehasagun.com/en/pages/influence-fr) | Ready | n/a |
+| Thu Jan 7 | Perfumehead | United States | 77 | [Press inbox](https://perfumehead.com/pages/contact) | Ready | Mon Jan 18 |
+| Thu Jan 7 | Paraphrase Perfume | Canada | 77 | [Creator form](https://paraphraseperfume.com/pages/ambassador) | Ready | n/a |
+| Fri Jan 8 | ARQUISTE | United States | 76 | [Press inbox](https://arquiste.com/pages/contact-us) | Ready | Tue Jan 19 |
+| Fri Jan 8 | PHLUR | United States | 76 | [Creator form](https://phlur.com/pages/contact-us) | Ready | n/a |
+| Fri Jan 8 | Vilhelm Parfumerie | France | 76 | [Press inbox](https://us.vilhelmparfumerie.com/pages/contact-us) | Ready | Tue Jan 19 |
+| Fri Jan 8 | GRANHAND | South Korea | 61 | [General inbox](https://en.granhand.com/board/index.html) | Ready | Tue Jan 19 |
+| Fri Jan 8 | BORNTOSTANDOUT | South Korea | 60 | [General inbox](https://borntostandout.com/en-us/products/dgaf) | Ready | Tue Jan 19 |
+| Mon Jan 11 | Régime des Fleurs | United States | 74 | [Press inbox](https://regimedesfleurs.com/pages/contact) | Ready | Wed Jan 20 |
+| Mon Jan 11 | Snif | United States | 74 | [Creator form](https://snif.co/pages/contact-us) | Ready | n/a |
+| Mon Jan 11 | Penhaligon's | United Kingdom | 74 | [Creator form](https://www.penhaligons.com/uk/en/affiliation) | Ready | n/a |
+| Mon Jan 11 | Parfums Dusita | France | 74 | [Press inbox](https://www.parfumsdusita.com/contact-us) | Ready | Wed Jan 20 |
+| Mon Jan 11 | Taif Al Emarat | United Arab Emirates | 65 | [General inbox](https://us.taifalemarat.com/en/contact) | Ready | Wed Jan 20 |
+| Mon Jan 11 | Reef Perfumes | Saudi Arabia | 65 | [General inbox](https://reefperfumes.com/en/%D8%A7%D8%AA%D8%B5%D9%84-%D8%A8%D9%86%D8%A7/page-1076057471) | Ready | Wed Jan 20 |
+| Tue Jan 12 | NONFICTION | South Korea | 58 | [General inbox](https://int.nonfiction.com/pages/accessibility-statement) | Ready | Thu Jan 21 |
+| Tue Jan 12 | Jorum Studio | United Kingdom | 69 | [Press inbox](https://www.jorumstudio.com/press) | Ready | Thu Jan 21 |
+| Tue Jan 12 | Sarah Baker Perfumes | United Kingdom | 69 | [Press inbox](https://www.sarahbakerperfumes.com/pages/contact) | Ready | Thu Jan 21 |
+| Tue Jan 12 | Maya Njie | United Kingdom | 69 | [Press inbox](https://www.mayanjie.com/pages/contact) | Ready | Thu Jan 21 |
+| Tue Jan 12 | Electimuss | United Kingdom | 69 | [Creator form](https://www.electimuss.com/pages/collaborations) | Ready | n/a |
+| Tue Jan 12 | Ramón Monegal | Spain | 69 | [General inbox](https://us.ramonmonegal.com/contact/) | Ready | Thu Jan 21 |
+| Wed Jan 13 | XINÚ | Mexico | 69 | [Press inbox](https://xinu.mx/) | Ready | Fri Jan 22 |
+| Wed Jan 13 | ELOREA | United States | 68 | [General inbox](https://elorea.com/pages/contact-us) | Ready | Fri Jan 22 |
+| Wed Jan 13 | Ffern | United Kingdom | 67 | [Press inbox](https://ffern.co/press) | Ready | Fri Jan 22 |
+| Wed Jan 13 | Nasomatto | Netherlands | 67 | [Press inbox](https://nasomatto.com/pages/contact) | Ready | Fri Jan 22 |
+| Wed Jan 13 | Burberry (Coty) | United Kingdom | 67 | [Influencer inbox](https://www.coty.com/contact-us) | Ready | Fri Jan 22 |
+| Wed Jan 13 | Heretic Parfum | United States | 66 | [General inbox](https://hereticparfum.com/pages/contact) | Ready | Fri Jan 22 |
+| Thu Jan 14 | Memo Paris | France | 66 | [Press inbox](https://us.memoparis.com/apps/help-center) | Ready | Mon Jan 25 |
+| Thu Jan 14 | Ideo Parfumeurs | Lebanon | 66 | [General inbox](https://www.ideoparfumeurs.com/pages/find-us) | Ready | Mon Jan 25 |
+| Thu Jan 14 | PARFUM SATORI | Japan | 66 | [General inbox](https://parfum-satori.com/?mode=f38&tid=18) | Ready | Mon Jan 25 |
+| Thu Jan 14 | ISAK Fragrances | India | 66 | [General inbox](https://www.isakfragrances.com/en-us/blogs/press-mentions) | Ready | Mon Jan 25 |
+| Thu Jan 14 | Lattafa | United Arab Emirates | 58 | [General inbox](https://www.lattafa-usa.com/pages/contact) | Ready | Mon Jan 25 |
+| Thu Jan 14 | Armaf | United Arab Emirates | 58 | [General inbox](https://armaf.com/pages/about-us) | Ready | Mon Jan 25 |
+| Fri Jan 15 | Atelier des Ors | France | 65 | [Press inbox](https://atelierdesors.com/en-intl/pages/presse) | Ready | Tue Jan 26 |
+| Fri Jan 15 | Une Nuit Nomade | France | 65 | [Press inbox](https://www.unenuitnomade.com/press-room) | Ready | Tue Jan 26 |
+| Fri Jan 15 | Fulton & Roark | United States | 64 | [General inbox](https://fultonandroark.com/pages/contact) | Ready | Tue Jan 26 |
+| Fri Jan 15 | Hendley Perfumes | United States | 64 | [General inbox](https://www.hendleyperfumes.com/about) | Ready | Tue Jan 26 |
+| Fri Jan 15 | Ormonde Jayne | United Kingdom | 64 | [Press inbox](https://us.ormondejayne.com/pages/contact) | Ready | Tue Jan 26 |
+| Fri Jan 15 | Floris London | United Kingdom | 64 | [Press inbox](https://www.florislondon.com/pages/contact-us) | Ready | Tue Jan 26 |
+| Tue Jan 19 | Ex Nihilo | France | 64 | [Press inbox](https://ex-nihilo-paris.com/contact) | Ready | Thu Jan 28 |
+| Tue Jan 19 | Essential Parfums | France | 63 | [General inbox](https://us.essentialparfums.com/products/bois-imperial-perfume-extract-spray-30-ml) | Ready | Thu Jan 28 |
+| Tue Jan 19 | Marissa Zappas | United States | 62 | [Contact page](https://marissazappas.com/pages/contact) | Ready | n/a |
+| Tue Jan 19 | Olympic Orchids | United States | 62 | [General inbox](https://orchidscents.com/?page_id=23) | Ready | Thu Jan 28 |
+| Tue Jan 19 | Universal Flowering | Canada | 62 | [Contact page](https://www.universalflowering.com/pages/about) | Ready | n/a |
+| Tue Jan 19 | Maison Francis Kurkdjian | France | 62 | [Press inbox](https://www.franciskurkdjian.com/int-en/contact-us.html) | Ready | Thu Jan 28 |
+| Wed Jan 20 | Arabian Oud | Saudi Arabia | 54 | [Contact page](https://us.arabianoud.com/en/contact-us/page-216901179) | Ready | n/a |
+| Wed Jan 20 | Stora Skuggan | Sweden | 61 | [General inbox](https://www.storaskuggan.com/pages/contact) | Ready | Fri Jan 29 |
+| Wed Jan 20 | Theodoros Kalotinis | Greece | 61 | [General inbox](https://www.theodoroskalotinis.com/en/contact-us/) | Ready | Fri Jan 29 |
+| Wed Jan 20 | Bombay Perfumery | India | 61 | [General inbox](https://www.bombayperfumery.com/pages/about-us) | Ready | Fri Jan 29 |
+| Wed Jan 20 | Velixir | Indonesia | 61 | [General inbox](https://velixirparfums.com/pages/contact) | Ready | Fri Jan 29 |
+| Wed Jan 20 | Olfactory NYC | United States | 60 | [Contact page](https://www.olfactorynyc.com/pages/contact) | Ready | n/a |
+| Thu Jan 21 | Clive Christian | United Kingdom | 60 | [Press inbox](https://www.clivechristian.com/pages/contacts) | Ready | Mon Feb 1 |
+| Thu Jan 21 | Ajmal | United Arab Emirates | 52 | [Contact page](https://us.ajmal.com/pages/contact) | Ready | n/a |
+| Thu Jan 21 | Experimental Perfume Club | United Kingdom | 59 | [General inbox](https://experimentalperfumeclub.com/press/) | Ready | Mon Feb 1 |
+| Thu Jan 21 | Tauer Perfumes | Switzerland | 59 | [General inbox](https://tauerperfumes.com/pages/shipping-information) | Ready | Mon Feb 1 |
+| Thu Jan 21 | Meo Fusciuni | Italy | 59 | [General inbox](https://www.meofusciuni.com/en/contacts/) | Ready | Mon Feb 1 |
+| Thu Jan 21 | Granado | Brazil | 59 | [Press inbox](https://suporte.granado.com.br/hc/pt-br/articles/115007460147-Parcerias-de-Marketing-Eventos) | Ready | Mon Feb 1 |
+| Fri Jan 22 | Fragrance World | United Arab Emirates | 51 | [General inbox](https://fragranceworld.ae/contact-us/) | Ready | Tue Feb 2 |
+| Fri Jan 22 | Swiss Arabian | United Arab Emirates | 51 | [General inbox](https://swissarabian.com/pages/contact-us) | Ready | Tue Feb 2 |
+| Fri Jan 22 | Solstice Scents | United States | 58 | [Contact page](https://www.solsticescents.com/CONTACT-US_ep_55.html) | Ready | n/a |
+| Fri Jan 22 | Dixit & Zak | United States | 58 | [Contact page](https://dixitandzak.com/pages/contact) | Ready | n/a |
+| Fri Jan 22 | Parfums de Marly | France | 58 | [Contact page](https://support.parfums-de-marly.com/hc/en-us/articles/43716675911569-Press-and-Influence) | Ready | n/a |
+| Fri Jan 22 | Nishane | Turkey | 58 | [General inbox](https://nishane.com/contact-us/) | Ready | Tue Feb 2 |
+| Mon Jan 25 | Stéphane Humbert Lucas | France | 57 | [General inbox](https://stephanehumbertlucas.com/policies/contact-information) | Ready | Wed Feb 3 |
+| Mon Jan 25 | Laboratorio Olfattivo | Italy | 57 | [General inbox](https://www.laboratorioolfattivo.com/en/product/sample-kit-edp/) | Ready | Wed Feb 3 |
+| Mon Jan 25 | Map of the Heart | Australia | 57 | [General inbox](https://mapoftheheart.com/pages/contact) | Ready | Wed Feb 3 |
+| Mon Jan 25 | Ahmed Al Maghribi | United Arab Emirates | 49 | [General inbox](https://ksa.ahmedalmaghribi.com/en/contact) | Ready | Wed Feb 3 |
+| Mon Jan 25 | 4160 Tuesdays | United Kingdom | 55 | [Contact page](https://www.4160tuesdays.com/about-us.html) | Ready | n/a |
+| Mon Jan 25 | Fugazzi | Netherlands | 55 | [Contact page](https://fugazzifragrances.com/pages/contact) | Ready | n/a |
+| Tue Jan 26 | BDK Parfums | France | 54 | [Contact page](https://us.bdkparfums.com/pages/contact) | Ready | n/a |
+| Tue Jan 26 | Oullu | Indonesia | 53 | [Contact page](https://www.oullu.id/) | Ready | n/a |
+| Tue Jan 26 | Birkholz | Germany | 51 | [Contact page](https://www.birkholz-perfumes.com/en/pages/contact) | Ready | n/a |
+| Tue Jan 26 | NEST New York | United States | 48 | [Contact page](https://www.nestnewyork.com/pages/contact) | Ready | n/a |
+| Tue Jan 26 | Skylar | United States | 48 | [Contact page](https://support.skylar.com/hc/en-us/requests/new) | Ready | n/a |
+| Tue Jan 26 | Trudon | France | 48 | [Contact page](https://trudon.com/us_en/contact/) | Ready | n/a |
+| Wed Jan 27 | Riiffs | United Arab Emirates | 49 | [General inbox](https://in.riiffsperfumes.com/pages/contact) | Ready | Fri Feb 5 |
+| Wed Jan 27 | Laverne | Saudi Arabia | 49 | [General inbox](https://laverne.com/en/customers-service/page-2122400225) | Ready | Fri Feb 5 |
+| Wed Jan 27 | Mind Games | United States | 56 | [General inbox](https://www.mindgamesfragrance.com/pages/contact) | Ready | Fri Feb 5 |
+| Wed Jan 27 | Houbigant | France | 56 | [General inbox](https://us.houbigant-parfum.com/pages/contact-us) | Ready | Fri Feb 5 |
+| Wed Jan 27 | Matière Première | France | 47 | [Contact page](https://matiere-premiere.com/en/pages/contact) | Ready | n/a |
+| Thu Jan 28 | Salle Privée | Netherlands | 55 | [General inbox](https://www.salle-privee.com/pages/contact) | Ready | Mon Feb 8 |
+| Thu Jan 28 | Nobile 1942 | Italy | 55 | [General inbox](https://www.nobile1942.it/en/contacts) | Ready | Mon Feb 8 |
+| Thu Jan 28 | L'Occitane au Brésil | Brazil | 55 | [Press inbox](https://br.loccitaneaubresil.com/pt-br/imprensa.html) | Ready | Mon Feb 8 |
+| Thu Jan 28 | Xerjoff | Italy | 54 | [General inbox](https://xerjoff.com/) | Ready | Mon Feb 8 |
+| Thu Jan 28 | Björk & Berries | Sweden | 53 | [General inbox](https://eu.bjorkandberries.com/) | Ready | Mon Feb 8 |
+| Fri Jan 29 | Dossier | United States | 52 | [General inbox](https://dossier.co/pages/contact) | Ready | Tue Feb 9 |
 
 ## Held back: they share an inbox with a brand above
 

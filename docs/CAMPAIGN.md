@@ -9,11 +9,11 @@
 | Week | First contacts | Follow-ups | Research | Focus |
 |---|---|---|---|---|
 | Dec 30 to Jan 4 | 0 | 0 | Confirm the first 20 contacts | Setup, test emails, pin three posts |
-| Jan 5 to 8 | 20 | 0 | 10 new brands | Brands with openers ready |
+| Jan 5 to 8 | 20 | 0 | 10 new brands | Highest scores first |
 | Jan 11 to 15 | 30 | From Jan 14 | 10 | Learn which openers get answers |
 | Jan 18 to 22 (Monday off) | 24 | Daily | 10 | Rewrite the weakest template |
-| Jan 25 to 29 | 22 | Daily | 10 | Second follow-ups begin |
-| Feb 1 and 2 | 1 | Daily | Build the next 100 | Review and decide |
+| Jan 25 to 29 | 23 | Daily | 10 | Second follow-ups begin |
+| Feb 1 and 2 | 0 | Daily | Build the next 100 | Review and decide |
 
 The brand-by-brand version is in [FIRST_100.md](FIRST_100.md). It never passes 10 emails a day, even if nobody replies.
 

@@ -44,7 +44,7 @@ b("ARQUISTE","United States",NA,"Niche",I,site="arquiste.com",page="https://arqu
 b("Boy Smells","United States",NA,"Niche",E,site="boysmells.com",page="https://boysmells.com/pages/press-queries",inf="partnerships@boysmells.com",src="https://boysmells.com/pages/faq",prog="Mentions creators",us="US-based",pos="Fragrance and candles that ignore gender rules",launch="Rebrand ('Boy Smells 2.0')",ev="FAQ sends all partnerships to one address",fit=4,rel=4,t="PROGRAM")
 b("Snif","United States",NA,"Accessible niche",E,site="snif.co",page="https://snif.co/pages/contact-us",gen="hello@snif.co",src="https://snif.co/pages/contact-us",prog="Open",purl="https://snif.co/pages/ambassador",us="US-based",pos="Playful, accessible fine fragrance",ev="Ambassador program: free product, testing, commission",fit=4,rel=3,t="PROGRAM",notes="Apply through the ambassador page. It can pay commission, so log it as Affiliate and disclose it that way.")
 b("PHLUR","United States",NA,"Accessible niche",E,site="phlur.com",page="https://phlur.com/pages/contact-us",src="https://phlur.com/pages/contact-us",prog="Open",purl="https://phlur.com/pages/contact-us",us="US-based",pos="Modern fine fragrance, creative direction by Chriselle Lim",ev="Contact page says they're always looking for up and coming influencers",fit=4,rel=4,t="PROGRAM",notes="The collaborations email is on the contact page but was hidden from search. Open the page, copy it into Influencer Email.")
-b("Libertine Fragrance","Canada",NA,"Niche",I,site="libertinefragrance.com",page="https://www.libertinefragrance.com/",src="https://www.libertinefragrance.com/",prog="Open",purl="https://www.libertinefragrance.com/",pos="Independent Canadian fragrance",ev="Site menu has 'Join our Press Team'",fit=4,rel=4,t="PROGRAM",notes="Use the 'Join our Press Team' link in the site menu.")
+b("Paraphrase Perfume","Canada",NA,"Niche",I,site="paraphraseperfume.com",page="https://paraphraseperfume.com/pages/ambassador",src="https://paraphraseperfume.com/pages/ambassador",prog="Open",purl="https://paraphraseperfume.com/pages/ambassador",pos="Independent Canadian house by founder and perfumer Joshua Smith; formerly Libertine Fragrance",ev="Collabs page has an Apply now button and says they mainly want relationships with perfume accounts",fit=4,rel=4,t="PROGRAM",notes="Renamed from Libertine Fragrance in 2025. Use the new name everywhere. Apply on the Collabs page.")
 b("ELOREA","United States",NA,"Niche",I,site="elorea.com",page="https://elorea.com/pages/contact-us",gen="hello@elorea.com",src="https://elorea.com/pages/contact-us",us="US-based (New York)",pos="Korean stories told through fragrance",fit=5,rel=5,t="FOUNDER",
  hook="Your story page explains that hyang soo means both perfume and a longing for home. I have Brazilian roots, and Portuguese has a word that lives next door: saudade. I didn't expect a perfume site to hand me that.",hsrc="https://elorea.com/pages/ourstory",
  angle="The video I'd make: two languages, one feeling. Hyang soo and saudade, and why both end up in a bottle.",notes="Best personal fit in the whole database. Don't rush this one.")
@@ -54,7 +54,7 @@ b("Hendley Perfumes","United States",NA,"Artisan",I,site="hendleyperfumes.com",p
  hook="You've been composing, bottling and shipping Hendley yourself since 2014. Most people have no idea one person can be an entire perfume house.",hsrc="https://www.hendleyperfumes.com/about",
  angle="The video I'd make: what you're paying for when one person does every job.",notes="One-person business. Offer to buy a sample set; a gift costs him real money.")
 b("Marissa Zappas","United States",NA,"Artisan",I,site="marissazappas.com",page="https://marissazappas.com/pages/contact",src="https://marissazappas.com/pages/contact",us="US-based",pos="Independent perfumer",fit=5,rel=4,t="FOUNDER")
-b("Olympic Orchids","United States",NA,"Artisan",I,site="olympicorchids.com",page="https://olympicorchids.com/?page_id=33",src="https://olympicorchids.com/?page_id=33",us="US-based",pos="Artisan perfumery",fit=4,rel=3,t="FOUNDER")
+b("Olympic Orchids","United States",NA,"Artisan",I,site="orchidscents.com",page="https://orchidscents.com/?page_id=23",gen="info@olympicorchids.com",src="https://orchidscents.com/?page_id=23",us="US-based",pos="Artisan perfumery by orchid grower Dr. Ellen Covey",fit=4,rel=3,t="FOUNDER",notes="orchidscents.com is the perfume shop; olympicorchids.com is the plant nursery.")
 b("Solstice Scents","United States",NA,"Artisan",I,site="solsticescents.com",page="https://www.solsticescents.com/CONTACT-US_ep_55.html",src="https://www.solsticescents.com/CONTACT-US_ep_55.html",us="US-based",pos="Atmospheric indie perfume",fit=4,rel=3,t="INDIE",notes="One general email on the contact page; it was hidden from search. Copy it from the page.")
 b("Dixit & Zak","United States",NA,"Artisan",I,site="dixitandzak.com",page="https://dixitandzak.com/pages/contact",src="https://dixitandzak.com/pages/contact",us="US-based",fit=4,rel=3,t="INDIE")
 b("Universal Flowering","Canada",NA,"Artisan",I,site="universalflowering.com",page="https://www.universalflowering.com/pages/about",src="https://www.universalflowering.com/pages/about",us="US fulfillment since Oct 2025",pos="Independent house by perfumer Courtney Rafuse",notable="Mona; Poems One Through Twelve",fit=5,rel=4,t="FOUNDER",notes="The address on the About page is for freelance scent work, not press. Look for a general contact first. Confirm country.")
@@ -260,6 +260,12 @@ for n,c,r in [("Fueguia 1833","Argentina",LA),("Amyi","Brazil",LA),("O Boticári
     b(n,c,r,"Niche",I,t="INDIE",exp=1,notes=AD)
 
 # ---------- score (must match scoreBrand_ in src/core.js; a test compares them) ----------
+from openers import O
+for r in R:
+    if r["name"] in O:
+        assert not r.get("hook"),("two openers",r["name"])
+        r["hook"],r["hsrc"],r["angle"]=O.pop(r["name"])
+assert not O,("opener without a brand",list(O))
 def score(r):
     prog=r.get("prog","Unknown")
     if prog=="Closed": return 0

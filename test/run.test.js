@@ -34,6 +34,7 @@ test('seed data: unique, sourced, and scored the same way in Python and JS', () 
   }
   assert.equal(rows.filter(r => r.List === 'First 100').length, 100);
   assert.ok(rows.filter(r => r.List === 'First 100').every(r => a.ctx.contactRoute_(r).kind !== 'none'));
+  assert.equal(rows.filter(r => r.List === 'First 100' && !(r.Hook && r.Angle)).map(r => r.Brand).join(), '');
 });
 test('generation: every seeded brand with an opener passes the writing checks', () => {
   const a = live(), s = a.ctx.settings_();

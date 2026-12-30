@@ -70,11 +70,11 @@ All ten templates are in [TEMPLATES.md](TEMPLATES.md).
 
 | Status | Count | Meaning |
 |---|---|---|
-| Found - confirm | 107 | An email, form or contact page on the brand's own site. 76 have an email. |
+| Found - confirm | 107 | An email, form or contact page on the brand's own site. 77 have an email. |
 | Needs research | 107 | Real target, no route found yet |
 | Closed | 3 | Publicly not taking pitches: Zoologist, Francesca Bianchi, Frédéric Malle |
 
-34 brands have a finished opener and video idea. The other 66 in the First 100 need you to write one.
+All 100 brands in the First 100 have a finished opener and video idea. The page each opener comes from is in the Hook Source URL column. Read it before you send: brands rewrite their pages, and I worked from search results.
 
 **How far to trust it.** I found contacts through search results limited to each brand's own website. I couldn't open the pages directly, so some may be out of date. That's why nothing is marked Confirmed until you've seen it. Owners, countries and "known for" notes on the research list are partly general knowledge and are labeled that way.
 
@@ -83,6 +83,7 @@ All ten templates are in [TEMPLATES.md](TEMPLATES.md).
 - Born to Stand Out and BORNTOSTANDOUT are the same brand.
 - Armaf's site names Sterling Perfumes as its parent. I found nothing linking Riiffs to Sterling.
 - I believe Gissah is from Kuwait, not Saudi Arabia or the UAE. Confirm it.
+- Libertine Fragrance is now called Paraphrase Perfume. It's listed under the new name.
 - Granado's influencer program asks for 5,000 followers. You're about 1,000 away.
 - Coty says it runs Gucci fragrance until at least June 30, 2027, and then it goes back to Kering.
 
