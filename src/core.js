@@ -8,15 +8,15 @@ var BRAND_COLS = ['Brand ID','List','Brand','Country','Region','Category','Tier'
   'Program Status','Program URL','US Evidence','Positioning','Notable Fragrances','Recent Launch','Intl Distribution','Creator Evidence',
   'Content Fit','Relationship Value','Priority Score','Template','Hook','Hook Source URL','Angle','Notes',
   'Outreach Status','Date Contacted','Channel','Follow-up Stage','Next Follow-up','Date Replied','Response Type','Response Notes',
-  'PR List Date','Gifted Date','Gift Count','Paid Date','Do Not Contact','Thread IDs','Last Updated'];
-var OUTBOX_COLS = ['Message ID','Brand ID','Brand','Step','To','Subject','Body','Status','Approved Hash','Created','Approved At','Sent At','Thread ID','Gmail Draft ID','Error'];
+  'PR List Date','Gifted Date','Gift Count','Paid Date','Do Not Contact','Last Updated'];
+var OUTBOX_COLS = ['Message ID','Brand ID','Brand','Step','To','Subject','Body','Status','Approved Hash','Created','Approved At','Sent At','Error'];
 var LOG_COLS = ['When','Action','Brand ID','Brand','Detail'];
 var GIFT_COLS = ['Gift ID','Brand ID','Brand','Product','Date Received','Est. Retail Value (USD)','Relationship Type','Disclosure To Use','Content Status','Content URL','Thank-you Sent','Notes'];
 
 var STATUS = { NEW:'New', CONTACTED:'Contacted', FU1:'Follow-up 1 sent', FU2:'Follow-up 2 sent', REPLIED:'Replied - needs review', INTERESTED:'Interested',
   NOT_INTERESTED:'Not interested', NO_RESPONSE:'No response', PR_LIST:'PR list added', GIFTED:'Product gifted', PAID:'Paid collaboration',
   LONG_TERM:'Long-term relationship', DNC:'Do not contact', BOUNCED:'Bounced' };
-var OUTCOMES = [STATUS.INTERESTED, STATUS.NOT_INTERESTED, STATUS.NO_RESPONSE, STATUS.PR_LIST, STATUS.GIFTED, STATUS.PAID, STATUS.LONG_TERM, STATUS.DNC];
+var OUTCOMES = [STATUS.REPLIED, STATUS.INTERESTED, STATUS.NOT_INTERESTED, STATUS.NO_RESPONSE, STATUS.PR_LIST, STATUS.GIFTED, STATUS.PAID, STATUS.LONG_TERM, STATUS.BOUNCED, STATUS.DNC];
 var AWAITING = [STATUS.CONTACTED, STATUS.FU1, STATUS.FU2];
 
 var DEFAULT_SETTINGS = {
@@ -27,7 +27,7 @@ var DEFAULT_SETTINGS = {
   'TEST MODE':'ON', 'Daily limit (first emails + follow-ups)':10,
   'Follow-up 1 after (business days)':7, 'Follow-up 2 after (business days)':8, 'Close out after (business days)':10
 };
-var HARD_DAILY_CAP = 20;   // Far under Gmail's published 100 recipients/day for scripts, on purpose.
+var HARD_DAILY_CAP = 20;   // Far under Gmail's own limit, on purpose.
 
 var DISCLOSURES = {
   'Unsolicited gift':'Gifted by {brand}. I didn\'t ask for it, and they didn\'t ask me to post.',
@@ -108,7 +108,7 @@ function planImport_(existing, incoming) {
     if (siteKey_(b.Website)) bySite[siteKey_(b.Website)] = b;
     var m = /^B(\d+)$/.exec(str_(b['Brand ID'])); if (m) maxId = Math.max(maxId, +m[1]);
   });
-  var PROTECTED = { 'Brand ID':1, 'Outreach Status':1, 'Date Contacted':1, 'Follow-up Stage':1, 'Next Follow-up':1, 'Date Replied':1, 'Response Type':1, 'Thread IDs':1, 'Do Not Contact':1, 'Last Updated':1, 'Priority Score':1 };
+  var PROTECTED = { 'Brand ID':1, 'Outreach Status':1, 'Date Contacted':1, 'Follow-up Stage':1, 'Next Follow-up':1, 'Date Replied':1, 'Response Type':1, 'Do Not Contact':1, 'Last Updated':1, 'Priority Score':1 };
   incoming.forEach(function (r, i) {
     var name = str_(r.Brand);
     if (!name) { out.errors.push('Row ' + (i + 2) + ': no Brand name'); return; }
@@ -233,12 +233,10 @@ function checkMessage_(brand, msg, settings, ctx) {
     else if (stage >= 2) errors.push('Two follow-ups is the limit.');
     else if (step !== stage + 1) errors.push('The next follow-up for this brand is number ' + (stage + 1) + '.');
     else if (!due || dayKey_(due) > dayKey_(now)) errors.push('This follow-up isn\'t due until ' + (due ? isoDay_(due) : 'a date is set') + '.');
-    if (/auto/i.test(str_(brand['Response Type']))) warnings.push('An automatic reply came in. Read it in Gmail before following up.');
   }
   if (ctx.channel !== 'form') {
     var cap = Math.min(HARD_DAILY_CAP, Number(settings['Daily limit (first emails + follow-ups)']) || 10);
     if ((ctx.sentToday || 0) >= cap) errors.push('Daily limit reached (' + cap + '). Pick this up tomorrow.');
-    if (ctx.gmailRemaining !== undefined && ctx.gmailRemaining < 1) errors.push('Google says your account has no sends left today.');
   }
 
   // What
@@ -251,7 +249,8 @@ function checkMessage_(brand, msg, settings, ctx) {
     if (!/(won't write again|won't email again|stop writing|not the right fit)/i.test(body)) errors.push('The opt-out sentence is missing. Keep "just say so and I won\'t write again."');
     if (isYes_(settings['Require mailing address'])) {
       var addr = str_(settings['Mailing address (footer)']);
-      if (!addr) errors.push('Add a mailing address in Settings (US CAN-SPAM rule), or turn the requirement off there.');
+      if (!addr && isYes_(settings['TEST MODE'])) warnings.push('No mailing address in Settings yet. Fine for a test. Real emails stay blocked until you add one or turn the requirement off.');
+      else if (!addr) errors.push('Add a mailing address in Settings (US CAN-SPAM rule), or turn the requirement off there.');
       else if (body.indexOf(addr) < 0) errors.push('The mailing address from Settings is missing from the footer.');
     }
   }
@@ -273,7 +272,7 @@ function approvalError_(msg) {
 }
 
 /* ---------- state changes (return a patch; the caller writes it) ---------- */
-function afterSend_(brand, step, when, settings, channel, threadId) {
+function afterSend_(brand, step, when, settings, channel) {
   var p = { 'Last Updated': when }, days = function (k, d) { return Math.max(1, Number(settings[k]) || d); };
   if (step === 0) {
     p['Date Contacted'] = when; p.Channel = channel; p['Outreach Status'] = STATUS.CONTACTED; p['Follow-up Stage'] = 0;
@@ -283,7 +282,6 @@ function afterSend_(brand, step, when, settings, channel, threadId) {
     p['Follow-up Stage'] = step; p['Outreach Status'] = step === 1 ? STATUS.FU1 : STATUS.FU2;
     p['Next Follow-up'] = step === 1 ? addBusinessDays_(when, days('Follow-up 2 after (business days)', 8)) : '';
   }
-  if (threadId) { var t = str_(brand['Thread IDs']).split(',').filter(Boolean); if (t.indexOf(threadId) < 0) t.push(threadId); p['Thread IDs'] = t.join(','); }
   return p;
 }
 function applyOutcome_(brand, outcome, note, when) {
@@ -291,23 +289,35 @@ function applyOutcome_(brand, outcome, note, when) {
   var p = { 'Outreach Status': outcome, 'Next Follow-up': '', 'Last Updated': when };
   if (note) p['Response Notes'] = (str_(brand['Response Notes']) ? str_(brand['Response Notes']) + '\n' : '') + isoDay_(when) + ': ' + note;
   if (outcome === STATUS.NO_RESPONSE) return p;
+  if (outcome === STATUS.BOUNCED) { p['Contact Status'] = 'Needs research'; return p; }
   if (outcome === STATUS.DNC) { p['Do Not Contact'] = 'YES'; return p; }
   if (!toDate_(brand['Date Replied'])) p['Date Replied'] = when;
-  p['Response Type'] = outcome === STATUS.NOT_INTERESTED ? 'Negative' : 'Positive';
+  p['Response Type'] = outcome === STATUS.NOT_INTERESTED ? 'Negative' : outcome === STATUS.REPLIED ? 'Unread' : 'Positive';
   if (outcome === STATUS.PR_LIST && !toDate_(brand['PR List Date'])) p['PR List Date'] = when;
   if (outcome === STATUS.GIFTED && !toDate_(brand['Gifted Date'])) p['Gifted Date'] = when;
   if (outcome === STATUS.PAID && !toDate_(brand['Paid Date'])) p['Paid Date'] = when;
   return p;
 }
-/** Sorts one incoming message. A bounce or an auto-reply is never counted as a reply. */
-function classifyIncoming_(from, subject, body) {
-  var text = str_(subject) + '\n' + str_(body).slice(0, 1500);
-  if (/mailer-daemon|postmaster@/i.test(from) || /delivery status notification|undeliverable|delivery has failed|address not found/i.test(subject)) return 'bounce';
-  if (/automatic reply|auto.?reply|autoreply|out of (the )?office|abwesenheit|absence du bureau/i.test(subject) ||
-      /this is an automat|automated (response|message|reply)|do not reply to this email|we have received your (message|email|request|inquiry)|your (ticket|request) (number|has been received)|currently out of (the )?office/i.test(text)) return 'auto';
-  var own = str_(body).split(/\n\s*(?:On .{5,200}wrote:|-{2,}\s*Original Message|From: )|\n\s*>/i)[0];   // ignore your own quoted opt-out line
-  if (/\bunsubscribe\b|remove (me|us) from|do(n't| not) (contact|email) (me|us)|stop (emailing|contacting|writing)/i.test(own)) return 'optout';
-  return 'reply';
+/* ---------- Gmail links (the tool never touches your mailbox; you open these yourself) ---------- */
+function composeLink_(to, subject, body) {
+  return 'https://mail.google.com/mail/?view=cm&fs=1&tf=1' + (to ? '&to=' + encodeURIComponent(to) : '') + '&su=' + encodeURIComponent(str_(subject)) + '&body=' + encodeURIComponent(str_(body));
+}
+function searchLink_(q) { return 'https://mail.google.com/mail/#search/' + encodeURIComponent(q); }
+/** Where an answer could come from: the address you wrote to, or anyone at the brand's own domain. */
+function senders_(brand) {
+  var to = (contactRoute_(brand).to || '').toLowerCase(), host = to.split('@')[1] || '', out = [];
+  if (to) out.push(/^(gmail|googlemail|outlook|hotmail|yahoo|icloud|me|aol|proton|protonmail|qq|163|naver)\./.test(host) ? to : host);
+  var site = siteKey_(brand.Website); if (site && out.indexOf(site) < 0) out.push(site);
+  return out;
+}
+/** Gmail searches that together cover every brand you're waiting on, 20 at a time so no search gets too long. */
+function replySearches_(brands) {
+  var out = [];
+  for (var i = 0; i < brands.length; i += 20) {
+    var from = []; brands.slice(i, i + 20).forEach(function (b) { senders_(b).forEach(function (x) { if (from.indexOf(x) < 0) from.push(x); }); });
+    out.push(searchLink_('in:anywhere newer_than:90d from:(' + from.concat('mailer-daemon').join(' OR ') + ')'));
+  }
+  return out;
 }
 /** Two unanswered follow-ups, then enough quiet time, becomes "No response". */
 function isCloseOutDue_(brand, now, settings) {
@@ -338,6 +348,7 @@ function computeStats_(brands, outbox, gifts, now) {
     'Brands contacted': reached.length,
     'Bounced': n(bounced),
     'Emails awaiting approval': outbox.filter(function (m) { return m.Status === 'DRAFT'; }).length,
+    'Approved, waiting for you to send': outbox.filter(function (m) { return m.Status === 'APPROVED'; }).length,
     'Emails sent': outbox.filter(function (m) { return m.Status === 'SENT'; }).length,
     'Replies received': r(has('Date Replied')),
     'Replies you still need to read': r(function (b) { return str_(b['Outreach Status']) === STATUS.REPLIED; }),

@@ -1,5 +1,6 @@
 /* ============================================================================
- * Google Sheets + Gmail layer
+ * Google Sheets layer. It reads and writes this one spreadsheet and nothing else.
+ * It has no access to your email: it hands you links, and you press Send in Gmail.
  * ========================================================================== */
 var SHEETS = { DASH: 'Dashboard', BRANDS: 'Brands', OUTBOX: 'Outbox', GIFTS: 'Gifts', SETTINGS: 'Settings', LOG: 'Log' };
 var COLS = {}; COLS[SHEETS.BRANDS] = BRAND_COLS; COLS[SHEETS.OUTBOX] = OUTBOX_COLS; COLS[SHEETS.GIFTS] = GIFT_COLS; COLS[SHEETS.LOG] = LOG_COLS;
@@ -7,16 +8,34 @@ var SETTING_NOTES = {
   'Follower counts checked on':'Date you last checked, e.g. 2026-12-30', 'TikTok handle':'Fill this in if you want it in your signature',
   'Mailing address (footer)':'US CAN-SPAM asks for one in commercial email, B2B included. A PO box or registered private mailbox counts. Use one line.',
   'Require mailing address':'YES blocks sending without an address. Turning it off is your decision and your risk.',
-  'TEST MODE':'ON = every "send" goes only to your own inbox and nothing is marked as contacted. Change to OFF to go live.',
+  'TEST MODE':'ON = Gmail opens with the To line empty, so you can send it to yourself. Nothing is marked as contacted. Change to OFF to go live.',
   'Daily limit (first emails + follow-ups)':'Never goes above ' + HARD_DAILY_CAP + ', whatever you type here.',
   'Include follower counts in first email':'YES adds one plain line near the end. Never the opening.'
 };
 
+/* ---------- setup (first on purpose, so the editor's Run button picks it) ---------- */
+function setup() {
+  var ss = ss_();
+  [SHEETS.DASH, SHEETS.BRANDS, SHEETS.OUTBOX, SHEETS.GIFTS, SHEETS.SETTINGS, SHEETS.LOG].forEach(function (n) {
+    var sh = ss.getSheetByName(n) || ss.insertSheet(n), cols = COLS[n]; if (!cols) return;
+    var width = sh.getLastColumn(), head = width ? sh.getRange(1, 1, 1, width).getValues()[0].map(str_) : [];
+    cols.filter(function (c) { return head.indexOf(c) < 0; }).forEach(function (c) { head.push(c); sh.getRange(1, head.length).setValue(c); });
+    sh.setFrozenRows(1); sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#1f2937').setFontColor('#ffffff');
+  });
+  var st = ss.getSheetByName(SHEETS.SETTINGS);
+  if (st.getLastRow() < 1) st.getRange(1, 1, 1, 3).setValues([['Setting', 'Value', 'What it does']]).setFontWeight('bold');
+  var have = st.getDataRange().getValues().map(function (r) { return str_(r[0]); });
+  Object.keys(DEFAULT_SETTINGS).forEach(function (k) { if (have.indexOf(k) < 0) st.appendRow([k, DEFAULT_SETTINGS[k], SETTING_NOTES[k] || '']); });
+  st.setFrozenRows(1); st.setColumnWidth(1, 280); st.setColumnWidth(2, 260); st.setColumnWidth(3, 520);
+  ss.getSheetByName(SHEETS.BRANDS).setFrozenColumns(3);
+  var t = table_(SHEETS.BRANDS), added = 0;
+  if (!t.rows.length) { added = importRows_(parseCsv_(SEED_CSV)).added; }
+  refreshDashboard();
+  return { brandsLoaded: added };
+}
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Open Door')
-    .addItem('Open the outreach desk', 'openDesk').addSeparator()
-    .addItem('Check Gmail for replies', 'menuCheckReplies').addItem('Refresh dashboard', 'refreshDashboard').addSeparator()
-    .addItem('Turn on daily reminder', 'installDailyCheck').addItem('Turn off daily reminder', 'removeDailyCheck').addSeparator()
+    .addItem('Open the outreach desk', 'openDesk').addItem('Refresh dashboard', 'refreshDashboard').addSeparator()
     .addItem('Set up / repair sheets', 'setup').addToUi();
 }
 function openDesk() {
@@ -25,7 +44,7 @@ function openDesk() {
 }
 
 /* ---------- storage ---------- */
-function ss_() { return SpreadsheetApp.getActiveSpreadsheet(); }
+function ss_() { var s = SpreadsheetApp.getActiveSpreadsheet(); if (!s) throw new Error('This script isn\'t attached to a spreadsheet. Open your Google Sheet, choose Extensions > Apps Script there, and paste the code into the editor that opens.'); return s; }
 function sheet_(name) { var s = ss_().getSheetByName(name); if (!s) throw new Error('The "' + name + '" sheet is missing. Run Open Door > Set up / repair sheets.'); return s; }
 function table_(name) {
   var sh = sheet_(name), last = sh.getLastRow(), width = sh.getLastColumn();
@@ -58,26 +77,7 @@ function locked_(fn) { var l = LockService.getDocumentLock(); if (!l.tryLock(200
 /** google.script.run can't return Date objects, so everything goes out as plain JSON. */
 function out_(o) { return JSON.parse(JSON.stringify(o)); }
 
-/* ---------- setup ---------- */
-function setup() {
-  var ss = ss_();
-  [SHEETS.DASH, SHEETS.BRANDS, SHEETS.OUTBOX, SHEETS.GIFTS, SHEETS.SETTINGS, SHEETS.LOG].forEach(function (n) {
-    var sh = ss.getSheetByName(n) || ss.insertSheet(n), cols = COLS[n]; if (!cols) return;
-    var width = sh.getLastColumn(), head = width ? sh.getRange(1, 1, 1, width).getValues()[0].map(str_) : [];
-    cols.filter(function (c) { return head.indexOf(c) < 0; }).forEach(function (c) { head.push(c); sh.getRange(1, head.length).setValue(c); });
-    sh.setFrozenRows(1); sh.getRange(1, 1, 1, head.length).setFontWeight('bold').setBackground('#1f2937').setFontColor('#ffffff');
-  });
-  var st = ss.getSheetByName(SHEETS.SETTINGS);
-  if (st.getLastRow() < 1) st.getRange(1, 1, 1, 3).setValues([['Setting', 'Value', 'What it does']]).setFontWeight('bold');
-  var have = st.getDataRange().getValues().map(function (r) { return str_(r[0]); });
-  Object.keys(DEFAULT_SETTINGS).forEach(function (k) { if (have.indexOf(k) < 0) st.appendRow([k, DEFAULT_SETTINGS[k], SETTING_NOTES[k] || '']); });
-  st.setFrozenRows(1); st.setColumnWidth(1, 280); st.setColumnWidth(2, 260); st.setColumnWidth(3, 520);
-  ss.getSheetByName(SHEETS.BRANDS).setFrozenColumns(3);
-  var t = table_(SHEETS.BRANDS), added = 0;
-  if (!t.rows.length) { added = importRows_(parseCsv_(SEED_CSV)).added; }
-  refreshDashboard();
-  return { brandsLoaded: added };
-}
+/* ---------- import ---------- */
 function importRows_(rows) {
   var t = table_(SHEETS.BRANDS), plan = planImport_(t.rows.map(function (r) { return Object.assign({}, r); }), rows);
   appendRows_(t, plan.add);
@@ -87,11 +87,12 @@ function importRows_(rows) {
 }
 
 /* ---------- desk: reading ---------- */
-function sentToday_(outbox, now) {
+/** Approved-but-not-marked emails count too, so you can't line up more than a day's worth. */
+function sentToday_(outbox, now, except) {
   var today = dayKey_(now);
   return outbox.filter(function (m) {
     var d = toDate_(m.Status === 'SENT' ? m['Sent At'] : m['Approved At']);
-    return ['SENT', 'SENDING', 'GMAIL DRAFT'].indexOf(m.Status) >= 0 && d && dayKey_(d) === today;
+    return m !== except && ['SENT', 'APPROVED'].indexOf(m.Status) >= 0 && d && dayKey_(d) === today;
   }).length;
 }
 function deskLoad() {
@@ -111,7 +112,12 @@ function deskOpen(id) {
   var msgs = table_(SHEETS.OUTBOX).rows.filter(function (m) { return m['Brand ID'] === id; });
   var step = toDate_(brand['Date Contacted']) ? Math.min(2, (Number(brand['Follow-up Stage']) || 0) + 1) : 0;
   var open = msgs.filter(function (m) { return Number(m.Step) === step && ['DRAFT', 'APPROVED', 'ERROR'].indexOf(m.Status) >= 0; }).pop() || null;
-  return out_({ brand: brand, route: route, step: step, due: isFollowUpDue_(brand, now), open: open, history: msgs });
+  var s = settings_(), pending = null;
+  if (open && open.Status === 'APPROVED') {
+    var bad = recheck_(brand, open, s);
+    pending = { messageId: open['Message ID'], errors: bad, links: bad.length ? null : links_(open, s) };
+  }
+  return out_({ brand: brand, route: route, step: step, due: isFollowUpDue_(brand, now), open: open, pending: pending, history: msgs, lookLink: step ? searchLink_('in:anywhere from:(' + senders_(brand).join(' OR ') + ')') : '' });
 }
 function deskGenerate(id, opts) {
   var brand = find_(table_(SHEETS.BRANDS), 'Brand ID', id), s = settings_(); opts = opts || {};
@@ -127,7 +133,23 @@ function deskReply(id, kind) {
   if (!REPLIES[kind]) throw new Error('Unknown reply: ' + kind);
   return fill_(REPLIES[kind], { brand: displayBrand_(b), igcount: count_(s['Instagram followers']), ttcount: count_(s['TikTok followers']), countdate: d ? isoDay_(d) : '[[date]]' }) + '\n\n' + str_(s['Your name']);
 }
-function context_(brands, outbox, channel) { var now = new Date(); return { now: now, brands: brands, sentToday: sentToday_(outbox, now), gmailRemaining: channel === 'form' ? undefined : MailApp.getRemainingDailyQuota(), channel: channel }; }
+function context_(brands, outbox, channel, except) { var now = new Date(); return { now: now, brands: brands, sentToday: sentToday_(outbox, now, except), channel: channel }; }
+/** Everything that would stop this message from being sent right now. */
+function problems_(b, msg, s, brands, outbox) {
+  var c = checkMessage_(b, msg, s, context_(brands, outbox, 'email', msg._row ? msg : null));
+  outbox.forEach(function (m) { if (m['Brand ID'] !== b['Brand ID'] && m.Status === 'APPROVED' && str_(m.To).toLowerCase() === str_(msg.To).toLowerCase()) c.errors.push('You already approved an email to this address for ' + m.Brand + ' and haven\'t marked it sent.'); });
+  return c;
+}
+function recheck_(b, msg, s) {
+  var why = approvalError_(msg), out = table_(SHEETS.OUTBOX).rows, me = out.filter(function (m) { return m['Message ID'] === msg['Message ID']; })[0];
+  return (why ? [why] : []).concat(problems_(b, me, s, table_(SHEETS.BRANDS).rows, out).errors);
+}
+/** In test mode the To line is always empty, so a test can't reach a brand by accident. */
+function links_(msg, s) {
+  var test = isYes_(s['TEST MODE']);
+  return { test: test, compose: composeLink_(test ? '' : str_(msg.To), (test ? '[TEST, would go to ' + msg.To + '] ' : '') + msg.Subject, msg.Body),
+    thread: !test && Number(msg.Step) ? searchLink_('in:sent to:' + msg.To) : '' };
+}
 function deskCheck(id, step, to, subject, body, channel) {
   var t = table_(SHEETS.BRANDS), b = find_(t, 'Brand ID', id);
   return out_(checkMessage_(b, { Step: step, To: to, Subject: subject, Body: body }, settings_(), context_(t.rows, table_(SHEETS.OUTBOX).rows, channel)));
@@ -158,65 +180,41 @@ function deskSaveFields(id, fields) {
     return deskOpen(id);
   });
 }
-/** Saves the text exactly as shown and, if nothing blocks it, approves that exact text. */
-function deskApprove(id, step, to, subject, body) {
+/** Saves the text exactly as shown. If nothing blocks it, approves that exact text and returns the Gmail link for it. */
+function deskApprove(id, step, to, subject, body, looked) {
   return locked_(function () {
-    var bt = table_(SHEETS.BRANDS), ot = table_(SHEETS.OUTBOX), b = find_(bt, 'Brand ID', id); step = Number(step) || 0; to = str_(to); subject = str_(subject); body = str_(body);
+    var bt = table_(SHEETS.BRANDS), ot = table_(SHEETS.OUTBOX), s = settings_(), b = find_(bt, 'Brand ID', id); step = Number(step) || 0; to = str_(to); subject = str_(subject); body = str_(body);
     var same = ot.rows.filter(function (m) { return m['Brand ID'] === id && Number(m.Step) === step; });
-    if (same.some(function (m) { return ['SENT', 'SENDING', 'GMAIL DRAFT'].indexOf(m.Status) >= 0; })) throw new Error('This message was already sent or is waiting in your Gmail drafts.');
-    var msg = same.filter(function (m) { return ['DRAFT', 'APPROVED', 'ERROR'].indexOf(m.Status) >= 0; }).pop();
+    if (same.some(function (m) { return m.Status === 'SENT'; })) throw new Error('This message was already sent.');
+    var msg = same.filter(function (m) { return ['DRAFT', 'APPROVED'].indexOf(m.Status) >= 0; }).pop();
     if (!msg) { msg = { 'Message ID': 'M' + Utilities.getUuid().slice(0, 8), 'Brand ID': id, Brand: b.Brand, Step: step, Created: new Date(), Status: 'DRAFT' }; appendRows_(ot, [msg]); }
-    var check = checkMessage_(b, { Step: step, To: to, Subject: subject, Body: body }, settings_(), context_(bt.rows, ot.rows, 'email')), ok = !check.errors.length;
-    patchRow_(ot, msg, { To: to, Subject: subject, Body: body, Error: '', Status: ok ? 'APPROVED' : 'DRAFT', 'Approved Hash': ok ? messageHash_(to, subject, body) : '', 'Approved At': ok ? new Date() : '' });
-    if (ok) log_('APPROVED', b, 'Step ' + step + ' to ' + to + ': ' + subject);
-    return out_({ messageId: msg['Message ID'], approved: ok, errors: check.errors, warnings: check.warnings });
+    patchRow_(ot, msg, { To: to, Subject: subject, Body: body, Error: '', Status: 'DRAFT', 'Approved Hash': '', 'Approved At': '' });
+    var check = problems_(b, msg, s, bt.rows, ot.rows), test = isYes_(s['TEST MODE']);
+    if (step && !looked) check.errors.push('Look for an answer in Gmail first, then tick the box above.');
+    var ok = !check.errors.length;
+    // A test never becomes a real approval. Going live means reading and approving again.
+    if (ok && !test) patchRow_(ot, msg, { Status: 'APPROVED', 'Approved Hash': messageHash_(to, subject, body), 'Approved At': new Date() });
+    if (ok) log_(test ? 'TEST' : 'APPROVED', b, 'Step ' + step + ' to ' + to + ': ' + subject);
+    return out_({ messageId: msg['Message ID'], approved: ok, errors: check.errors, warnings: check.warnings, links: ok ? links_(msg, s) : null });
   });
 }
-function deskSend(messageId) { return deliver_(messageId, false); }
-function deskGmailDraft(messageId) { return deliver_(messageId, true); }
-
-/** One message, one brand, one call. There is no function in this file that sends to a list. */
-function deliver_(messageId, draftOnly) {
+/** You pressed Send in Gmail. One message, one brand, one call: nothing in this file handles a list of emails. */
+function deskMarkSent(messageId) {
   return locked_(function () {
-    var ot = table_(SHEETS.OUTBOX), bt = table_(SHEETS.BRANDS), msg = find_(ot, 'Message ID', messageId), b = find_(bt, 'Brand ID', msg['Brand ID']), s = settings_(), me = Session.getEffectiveUser().getEmail(), step = Number(msg.Step) || 0;
-    if (msg.Status !== 'APPROVED') throw new Error(msg.Status === 'SENT' ? 'Already sent.' : msg.Status === 'SENDING' ? 'A send was interrupted. Look in your Gmail Sent folder before doing anything else.' : 'Not approved yet.');
-    var problem = approvalError_(msg), check = checkMessage_(b, msg, s, context_(bt.rows, ot.rows, 'email'));
-    if (problem) check.errors.unshift(problem);
-    ot.rows.forEach(function (m) { if (m !== msg && ['GMAIL DRAFT', 'SENDING'].indexOf(m.Status) >= 0 && str_(m.To).toLowerCase() === str_(msg.To).toLowerCase()) check.errors.push('There is already an unsent draft to this address (' + m.Brand + ').'); });
-    if (check.errors.length) { patchRow_(ot, msg, { Status: 'DRAFT', 'Approved Hash': '' }); log_('BLOCKED', b, check.errors.join(' | ')); throw new Error(check.errors.join('\n')); }
-
-    if (isYes_(s['TEST MODE'])) {
-      var td = GmailApp.createDraft(me, '[TEST, would go to ' + msg.To + '] ' + msg.Subject, String(msg.Body)); if (!draftOnly) td.send();
-      log_('TEST', b, (draftOnly ? 'Draft to' : 'Sent to') + ' yourself only'); return out_({ test: true, draft: draftOnly });
-    }
-    patchRow_(ot, msg, { Status: 'SENDING' }); SpreadsheetApp.flush();   // If anything dies after this line, the message can't be sent twice.
-    try {
-      var draft = step ? followUpDraft_(b, msg, me) : GmailApp.createDraft(String(msg.To), String(msg.Subject), String(msg.Body), { name: str_(s['Your name']) + ' | ' + str_(s['Creator brand']) });
-      if (draftOnly) {
-        patchRow_(ot, msg, { Status: 'GMAIL DRAFT', 'Thread ID': 't_' + draft.getMessage().getThread().getId(), 'Gmail Draft ID': 'd_' + draft.getId() });
-        log_('GMAIL DRAFT', b, 'Waiting in your Gmail drafts'); return out_({ draft: true });
-      }
-      var tid = 't_' + draft.send().getThread().getId(), when = new Date();
-      patchRow_(ot, msg, { Status: 'SENT', 'Sent At': when, 'Thread ID': tid });
-      patchRow_(bt, b, afterSend_(b, step, when, s, 'Email', tid));
-      log_('SENT', b, 'Step ' + step + ' to ' + msg.To + ': ' + msg.Subject);
-      return out_({ sent: true, next: b['Next Follow-up'] ? isoDay_(toDate_(b['Next Follow-up'])) : '' });
-    } catch (e) {
-      patchRow_(ot, msg, { Status: 'ERROR', 'Approved Hash': '', Error: str_(e.message || e) }); log_('SEND ERROR', b, e.message || e);
-      throw new Error('Gmail reported a problem: ' + (e.message || e) + '\nCheck your Sent folder before trying again.');
-    }
+    var ot = table_(SHEETS.OUTBOX), bt = table_(SHEETS.BRANDS), msg = find_(ot, 'Message ID', messageId), b = find_(bt, 'Brand ID', msg['Brand ID']), step = Number(msg.Step) || 0, when = new Date();
+    if (msg.Status !== 'APPROVED') throw new Error(msg.Status === 'SENT' ? 'Already marked as sent.' : 'Not approved yet.');
+    patchRow_(ot, msg, { Status: 'SENT', 'Sent At': when });
+    patchRow_(bt, b, afterSend_(b, step, when, settings_(), 'Email'));
+    log_('SENT', b, 'You sent step ' + step + ' to ' + msg.To + ': ' + msg.Subject);
+    return out_({ next: b['Next Follow-up'] ? isoDay_(toDate_(b['Next Follow-up'])) : '' });
   });
 }
-/** Replies in the original thread, but only if Gmail addressed it to the brand and nobody else. */
-function followUpDraft_(b, msg, me) {
-  var ids = str_(b['Thread IDs']).split(',').filter(Boolean), th = ids.length ? GmailApp.getThreadById(ids[ids.length - 1].replace(/^t_/, '')) : null;
-  if (th) {
-    var d = th.createDraftReplyAll(String(msg.Body)), dm = d.getMessage();
-    var people = [dm.getTo(), dm.getCc()].join(',').toLowerCase().match(/[^\s<>,;"]+@[^\s<>,;"]+/g) || [];
-    if (people.length === 1 && people[0] === str_(msg.To).toLowerCase()) return d;
-    d.deleteDraft();
-  }
-  return GmailApp.createDraft(String(msg.To), String(msg.Subject), String(msg.Body));
+function deskNotSent(messageId) {
+  return locked_(function () {
+    var ot = table_(SHEETS.OUTBOX), msg = find_(ot, 'Message ID', messageId);
+    if (msg.Status !== 'APPROVED') throw new Error('Only an approved, unsent email can be taken back.');
+    patchRow_(ot, msg, { Status: 'DRAFT', 'Approved Hash': '', 'Approved At': '' }); log_('TAKEN BACK', find_(table_(SHEETS.BRANDS), 'Brand ID', msg['Brand ID']), 'You didn\'t send it'); return true;
+  });
 }
 function deskMarkForm(id, body) {
   return locked_(function () {
@@ -225,7 +223,7 @@ function deskMarkForm(id, body) {
     var c = checkMessage_(b, { Step: 0, To: '', Subject: '', Body: body }, s, { now: when, brands: bt.rows, channel: 'form' });
     if (c.errors.length) throw new Error(c.errors.join('\n'));
     appendRows_(ot, [{ 'Message ID': 'M' + Utilities.getUuid().slice(0, 8), 'Brand ID': id, Brand: b.Brand, Step: 0, To: 'Form: ' + (contactRoute_(b).url || str_(b['Contact Page'])), Subject: '(web form)', Body: str_(body), Status: 'FORM SUBMITTED', Created: when, 'Sent At': when }]);
-    patchRow_(bt, b, afterSend_(b, 0, when, s, 'Form', '')); log_('FORM SUBMITTED', b, 'You submitted it yourself on their site');
+    patchRow_(bt, b, afterSend_(b, 0, when, s, 'Form')); log_('FORM SUBMITTED', b, 'You submitted it yourself on their site');
     return deskOpen(id);
   });
 }
@@ -246,48 +244,20 @@ function deskGift(id, g) {
 function deskImport(csv) { return locked_(function () { var rows = parseCsv_(csv); if (!rows.length) throw new Error('No rows found. The first line has to be the column names.'); if (!('Brand' in rows[0])) throw new Error('The file needs a column called Brand.'); return out_(importRows_(rows)); }); }
 function deskExport() { return toCsv_(BRAND_COLS, table_(SHEETS.BRANDS).rows); }
 
-/* ---------- inbox check (reads only, never sends) ---------- */
-function checkReplies() {
+/* ---------- replies ---------- */
+/** Who you're waiting on, and Gmail searches that would show their answers. You read them; the tool can't. */
+function deskInbox() {
+  var now = new Date(), s = settings_(), waiting = table_(SHEETS.BRANDS).rows.filter(function (b) { return AWAITING.indexOf(str_(b['Outreach Status'])) >= 0 && !toDate_(b['Date Replied']); });
+  return out_({ searches: replySearches_(waiting), waiting: waiting.map(function (b) { return { id: b['Brand ID'], name: b.Brand, status: b['Outreach Status'], since: isoDay_(toDate_(b['Date Contacted'])), finished: isCloseOutDue_(b, now, s) }; }) });
+}
+/** Call this after you've read the inbox: brands whose sequence ran out become "No response". */
+function deskCloseOut() {
   return locked_(function () {
-    var bt = table_(SHEETS.BRANDS), ot = table_(SHEETS.OUTBOX), s = settings_(), now = new Date(), me = Session.getEffectiveUser().getEmail().toLowerCase();
-    var mine = [me].concat(GmailApp.getAliases().map(function (a) { return a.toLowerCase(); })), isMine = function (from) { from = from.toLowerCase(); return mine.some(function (a) { return from.indexOf(a) >= 0; }); };
-    var res = { replies: [], bounces: [], auto: [], optouts: [], draftsSent: [], closed: [] };
-
-    ot.rows.filter(function (m) { return m.Status === 'GMAIL DRAFT'; }).forEach(function (m) {
-      var th = GmailApp.getThreadById(str_(m['Thread ID']).replace(/^t_/, '')), b = find_(bt, 'Brand ID', m['Brand ID']), since = toDate_(m['Approved At']);
-      var all = th ? th.getMessages() : [], sent = all.filter(function (x) { return !x.isDraft() && isMine(x.getFrom()) && x.getDate() >= new Date(since.getTime() - 6e4); }).pop();
-      if (sent) { patchRow_(ot, m, { Status: 'SENT', 'Sent At': sent.getDate() }); patchRow_(bt, b, afterSend_(b, Number(m.Step) || 0, sent.getDate(), s, 'Email', str_(m['Thread ID']))); log_('SENT', b, 'You sent the draft from Gmail'); res.draftsSent.push(b.Brand); }
-      else if (!all.some(function (x) { return x.isDraft(); })) { patchRow_(ot, m, { Status: 'DRAFT DELETED' }); log_('DRAFT DELETED', b, ''); }
-    });
-
-    var share = {}; bt.rows.forEach(function (b) { var to = contactRoute_(b).to; if (to) share[to.toLowerCase()] = (share[to.toLowerCase()] || 0) + 1; });
-    bt.rows.filter(function (b) { return toDate_(b['Date Contacted']) && !toDate_(b['Date Replied']) && [STATUS.DNC, STATUS.BOUNCED].indexOf(str_(b['Outreach Status'])) < 0; }).forEach(function (b) {
-      var start = toDate_(b['Date Contacted']), ids = str_(b['Thread IDs']).split(',').filter(Boolean).map(function (x) { return x.replace(/^t_/, ''); }), threads = ids.map(function (i) { return GmailApp.getThreadById(i); }).filter(Boolean), to = contactRoute_(b).to;
-      if (to && share[to.toLowerCase()] === 1) GmailApp.search('from:(' + to + ') after:' + isoDay_(start).replace(/-/g, '/'), 0, 5).forEach(function (t) { if (ids.indexOf(t.getId()) < 0) threads.push(t); });
-      var incoming = []; threads.forEach(function (t) { t.getMessages().forEach(function (m) { if (!m.isDraft() && !isMine(m.getFrom()) && m.getDate() >= new Date(start.getTime() - 6e4)) incoming.push({ kind: classifyIncoming_(m.getFrom(), m.getSubject(), m.getPlainBody()), date: m.getDate(), from: m.getFrom() }); }); });
-      var first = function (k) { return incoming.filter(function (x) { return x.kind === k; }).sort(function (x, y) { return x.date - y.date; })[0]; }, hit;
-      if ((hit = first('optout'))) { patchRow_(bt, b, { 'Date Replied': hit.date, 'Response Type': 'Negative' }); patchRow_(bt, b, applyOutcome_(b, STATUS.DNC, 'Asked not to be contacted', now)); res.optouts.push(b.Brand); log_('OPT-OUT', b, hit.from); }
-      else if ((hit = first('reply'))) { patchRow_(bt, b, { 'Date Replied': hit.date, 'Outreach Status': STATUS.REPLIED, 'Response Type': 'Unread', 'Next Follow-up': '', 'Last Updated': now }); res.replies.push(b.Brand); log_('REPLY', b, hit.from); }
-      else if ((hit = first('bounce'))) { patchRow_(bt, b, { 'Outreach Status': STATUS.BOUNCED, 'Contact Status': 'Needs research', 'Next Follow-up': '', 'Last Updated': now }); res.bounces.push(b.Brand); log_('BOUNCE', b, 'Address did not work. Find another.'); }
-      else if ((hit = first('auto'))) { if (str_(b['Response Type']) !== 'Auto-reply') { patchRow_(bt, b, { 'Response Type': 'Auto-reply' }); res.auto.push(b.Brand); log_('AUTO-REPLY', b, 'Not counted as a reply'); } }
-      if (isCloseOutDue_(b, now, s)) { patchRow_(bt, b, applyOutcome_(b, STATUS.NO_RESPONSE, '', now)); res.closed.push(b.Brand); log_('CLOSED OUT', b, 'No answer after the full sequence'); }
-    });
-    refreshDashboard(); return out_(res);
+    var t = table_(SHEETS.BRANDS), s = settings_(), now = new Date(), done = [];
+    t.rows.forEach(function (b) { if (isCloseOutDue_(b, now, s)) { patchRow_(t, b, applyOutcome_(b, STATUS.NO_RESPONSE, '', now)); log_('CLOSED OUT', b, 'No answer after the full sequence'); done.push(b.Brand); } });
+    return done;
   });
 }
-function menuCheckReplies() {
-  var r = checkReplies(), line = function (l, a) { return a.length ? l + ': ' + a.join(', ') + '\n' : ''; };
-  SpreadsheetApp.getUi().alert('Inbox check', (line('New replies', r.replies) + line('Bounced', r.bounces) + line('Automatic replies (not counted)', r.auto) + line('Asked you to stop', r.optouts) + line('Drafts you sent', r.draftsSent) + line('Closed, no response', r.closed)) || 'Nothing new.', SpreadsheetApp.getUi().ButtonSet.OK);
-}
-/** Runs once a day if you turn it on. It emails only you. */
-function dailyCheck() {
-  var r = checkReplies(), due = table_(SHEETS.BRANDS).rows.filter(function (b) { return isFollowUpDue_(b, new Date()); });
-  if (!r.replies.length && !due.length && !r.bounces.length) return;
-  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Open Door: ' + r.replies.length + ' new replies, ' + due.length + ' follow-ups due',
-    (r.replies.length ? 'New replies: ' + r.replies.join(', ') + '\n\n' : '') + (due.length ? 'Follow-ups due: ' + due.map(function (b) { return b.Brand; }).join(', ') + '\n\n' : '') + (r.bounces.length ? 'Bounced: ' + r.bounces.join(', ') + '\n\n' : '') + ss_().getUrl());
-}
-function removeDailyCheck() { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'dailyCheck') ScriptApp.deleteTrigger(t); }); }
-function installDailyCheck() { removeDailyCheck(); ScriptApp.newTrigger('dailyCheck').timeBased().everyDays(1).atHour(8).create(); SpreadsheetApp.getUi().alert('Done. Around 8am each day it checks for replies and emails you if something needs attention. It never emails a brand.'); }
 
 /* ---------- dashboard ---------- */
 function refreshDashboard() {

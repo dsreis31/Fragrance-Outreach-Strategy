@@ -2,19 +2,17 @@
 
 Checked December 30, 2026. I read the Google and Gmail pages directly. The FTC site blocks automated visits, so those points, and the Canadian and German ones, come from search results that quote the official pages. Open the links before relying on them. This is practical information, not legal advice.
 
-## Gmail and Apps Script limits
+## Gmail limits
 
-| Limit (free Gmail account) | Value | What the tool does |
-|---|---|---|
-| Recipients a script can email per day | 100 | You start at 10. The ceiling is 20. |
-| Longest single run | 6 minutes | Each action handles one brand |
-| Scheduled runs per day | 90 minutes total | One short check, only if you turn it on |
+You send every email yourself, from Gmail, so Gmail's limits apply. It stops you at [500 emails a day](https://support.google.com/mail/answer/22839?hl=en). The tool starts you at 10 and never goes above 20.
 
-Source: [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas). The page was last updated September 3, 2026, and Google can change these. Gmail itself also stops you at [500 emails a day](https://support.google.com/mail/answer/22839?hl=en), counting what you send by hand. Google asks senders to keep spam complaints [below 0.1% and never reach 0.3%](https://support.google.com/mail/answer/14229414?hl=en). At your volume a single complaint counts, so relevance is your best protection.
+Google asks senders to keep spam complaints [below 0.1% and never reach 0.3%](https://support.google.com/mail/answer/14229414?hl=en). At your volume a single complaint counts, so relevance is your best protection.
+
+**Why the tool has no Gmail access.** Google lists full Gmail access as a [restricted permission](https://support.google.com/cloud/answer/13464325), and Google may block unverified scripts that ask for it. This one asks only for its own spreadsheet.
 
 ## Email law
 
-**United States (CAN-SPAM).** The law [makes no exception for business-to-business email](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business). If a pitch counts as commercial, and yours may, it needs an honest subject and sender, a way to opt out, and a valid mailing address. You have 10 business days to honor an opt-out. The tool does it right away.
+**United States (CAN-SPAM).** The law [makes no exception for business-to-business email](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business). If a pitch counts as commercial, and yours may, it needs an honest subject and sender, a way to opt out, and a valid mailing address. You have 10 business days to honor an opt-out. Mark the brand **Do not contact** and the tool blocks it right away.
 
 **Your address is a real decision.** A street address is free but goes to 100 strangers. A PO box or a registered private mailbox also counts, but costs money. That's the one place where "completely free" and "private" conflict. The tool blocks sending until you add one, or until you turn the requirement off yourself.
 

@@ -3,8 +3,9 @@ const { boot } = require('./mock');
 const live = (o = {}) => { const a = boot(); a.run('setup'); a.set('TEST MODE', 'OFF'); a.set('Mailing address (footer)', 'PO Box 1, Boston, MA 02101'); a.set('Follower counts checked on', '2027-01-04'); Object.entries(o).forEach(([k, v]) => a.set(k, v)); return a; };
 // Drives a brand the way the desk does: confirm, generate, approve.
 const prep = (a, name, step = 0) => { const b = a.brand(name), id = b['Brand ID']; if (!step) { const r = a.run('deskOpen', id).route; a.run('deskConfirmContact', id, r.to || '', b['Contact Source URL']); }
-  const m = a.run('deskGenerate', id, { step }), to = a.run('deskOpen', id).route.to, r = a.run('deskApprove', id, step, to, m.subjects[0], m.body); return { id, to, m, r }; };
-const send = (a, name, step) => { const p = prep(a, name, step); assert.deepEqual(p.r.errors, [], name); return { ...p, s: a.run('deskSend', p.r.messageId) }; };
+  const m = a.run('deskGenerate', id, { step }), to = a.run('deskOpen', id).route.to, r = a.run('deskApprove', id, step, to, m.subjects[0], m.body, true); return { id, to, m, r }; };
+const send = (a, name, step) => { const p = prep(a, name, step); assert.deepEqual(p.r.errors, [], name); return { ...p, s: a.run('deskMarkSent', p.r.messageId) }; };
+const params = url => Object.fromEntries(new URL(url).searchParams);
 
 test('import: seed loads completely, and a second setup adds nothing', () => {
   const a = boot(), n = a.run('setup').brandsLoaded; assert.equal(n, a.ctx.parseCsv_(a.ctx.SEED_CSV).length); assert.ok(n > 200);
@@ -59,63 +60,75 @@ test('writing checks catch begging, filler, fake numbers, fake replies and lefto
   assert.ok(chk('Re: our chat', base.body).errors.length); assert.ok(chk('Hello ARQUISTE', base.body + ' I wear Misfit daily').warnings.length);
   assert.ok(chk('Hello', base.body.replace("I won't write again", '')).errors.length); assert.ok(chk('Hello', base.body.replace('PO Box 1', '')).errors.length);
 });
-test('approval: needed to send, tied to the exact text, and gated on a confirmed contact', () => {
+test('approval: tied to the exact text, gated on a confirmed contact, and the only way to get a Gmail link', () => {
   const a = live(), id = a.brand('ARQUISTE')['Brand ID'], m = a.run('deskGenerate', id, {}), r = a.run('deskApprove', id, 0, 'press@arquiste.com', m.subjects[0], m.body);
-  assert.equal(r.approved, false); assert.match(r.errors.join(), /not confirmed/); assert.throws(() => a.run('deskSend', r.messageId), /Not approved/);
-  const p = prep(a, 'ARQUISTE'); assert.equal(p.r.approved, true);
+  assert.equal(r.approved, false); assert.equal(r.links, null); assert.match(r.errors.join(), /not confirmed/); assert.throws(() => a.run('deskMarkSent', r.messageId), /Not approved/);
+  const p = prep(a, 'ARQUISTE'); assert.equal(p.r.approved, true); assert.equal(a.run('deskOpen', id).pending.links.compose, p.r.links.compose);
   const sh = a.sheets.Outbox, col = sh.g[0].indexOf('Body'); sh.g[1][col] += ' sneaky edit';
-  assert.throws(() => a.run('deskSend', p.r.messageId), /changed after you approved/); assert.equal(a.w.mail.length, 0);
+  const o = a.run('deskOpen', id).pending; assert.equal(o.links, null); assert.match(o.errors.join(), /changed after you approved/);
 });
-test('test mode is on by default, mails only you, and changes nothing', () => {
-  const a = boot(); a.run('setup'); a.set('Mailing address (footer)', 'PO Box 1'); const { s, id } = send(a, 'ARQUISTE');
-  assert.equal(s.test, true); assert.equal(a.w.mail.length, 1); assert.equal(a.w.mail[0].to, a.w.me); assert.equal(a.run('deskOpen', id).brand['Date Contacted'], ''); assert.equal(a.run('deskLoad').stats['Brands contacted'], 0);
+test('Gmail link carries the exact approved email, accents and line breaks included', () => {
+  const a = live(), p = prep(a, 'Régime des Fleurs'), u = params(p.r.links.compose); assert.match(p.r.links.compose, /^https:\/\/mail\.google\.com\/mail\/\?view=cm&/);
+  assert.equal(u.to, p.to); assert.equal(u.su, p.m.subjects[0]); assert.equal(u.body, p.m.body); assert.match(u.body, /Chloë Sevigny/); assert.match(u.body, /\n\n/);
 });
-test('sending: address required, one email per brand, shared inbox blocked, daily cap, Google quota', () => {
+test('Gmail links stay short enough to open for every brand', () => {
+  const a = live(), s = a.ctx.settings_(); let max = 0;
+  for (const b of a.ctx.table_('Brands').rows.filter(b => b.Hook && a.ctx.contactRoute_(b).to)) { const m = a.ctx.generateMessage_(b, s, {}); max = Math.max(max, a.ctx.composeLink_(a.ctx.contactRoute_(b).to, m.subjects[0], m.body).length); }
+  assert.ok(max > 1000 && max < 4000, String(max));
+});
+test('test mode is on by default, never addresses a brand, and changes nothing', () => {
+  const a = boot(); a.run('setup'); const { r, id } = prep(a, 'ARQUISTE'); assert.match(r.warnings.join(), /No mailing address/, 'a brand new install can test right away');
+  assert.equal(r.approved, true); assert.equal(r.links.test, true); assert.equal(params(r.links.compose).to, undefined); assert.match(params(r.links.compose).su, /^\[TEST, would go to press@arquiste\.com\]/);
+  assert.throws(() => a.run('deskMarkSent', r.messageId), /Not approved/); const o = a.run('deskOpen', id); assert.equal(o.brand['Date Contacted'], ''); assert.equal(o.pending, null); assert.equal(a.run('deskLoad').sentToday, 0);
+  a.set('TEST MODE', 'OFF'); assert.equal(a.run('deskOpen', id).pending, null, 'a test is not an approval once you go live');
+});
+test('sending: address required, one email per brand, shared inbox blocked, daily cap', () => {
   const a = live({ 'Mailing address (footer)': '' }); assert.match(prep(a, 'ARQUISTE').r.errors.join(), /mailing address/i);
   a.set('Mailing address (footer)', 'PO Box 1'); a.set('Daily limit (first emails + follow-ups)', 3);
-  const { r, id } = send(a, 'ARQUISTE'); assert.equal(a.w.mail[0].to, 'press@arquiste.com');
-  assert.throws(() => a.run('deskSend', r.messageId), /Already sent/); assert.throws(() => prep(a, 'ARQUISTE', 0), /already sent/);
-  const hook = n => a.run('deskSaveFields', a.brand(n)['Brand ID'], { Hook: 'Something true and specific about this house, written by me.' });
-  hook('Nasomatto'); hook('Orto Parisi'); send(a, 'Nasomatto'); assert.match(prep(a, 'Orto Parisi').r.errors.join(), /Same inbox as Nasomatto/);
-  send(a, 'Commodity'); assert.match(prep(a, 'Floris London').r.errors.join(), /Daily limit/);
-  a.days(1); a.w.quota = 0; assert.match(prep(a, 'Floris London').r.errors.join(), /no sends left/); assert.equal(a.w.mail.length, 3); assert.ok(id);
+  const { r } = send(a, 'ARQUISTE'); assert.throws(() => a.run('deskMarkSent', r.messageId), /Already marked/); assert.throws(() => prep(a, 'ARQUISTE', 0), /already sent/);
+  const n = prep(a, 'Nasomatto'); assert.equal(n.r.approved, true); assert.match(prep(a, 'Orto Parisi').r.errors.join(), /already approved an email to this address for Nasomatto/);
+  a.run('deskMarkSent', n.r.messageId); assert.match(prep(a, 'Orto Parisi').r.errors.join(), /Same inbox as Nasomatto/);
+  assert.equal(prep(a, 'Commodity').r.approved, true); assert.equal(prep(a, 'Commodity').r.approved, true, 'approving again does not count twice');
+  assert.match(prep(a, 'Floris London').r.errors.join(), /Daily limit/, 'approved and unsent counts'); a.days(1); assert.equal(prep(a, 'Floris London').r.approved, true);
   a.set('Daily limit (first emails + follow-ups)', 500); assert.equal(a.run('deskLoad').cap, 20);
+});
+test('approved but not sent: survives a reload, and taking it back frees the brand', () => {
+  const a = live(), p = prep(a, 'ARQUISTE'), again = boot({ sheets: a.sheets }), o = again.run('deskOpen', p.id); assert.equal(o.pending.messageId, p.r.messageId); assert.equal(o.brand['Date Contacted'], '');
+  again.run('deskNotSent', p.r.messageId); assert.equal(again.run('deskOpen', p.id).pending, null); assert.equal(again.run('deskLoad').sentToday, 0); assert.throws(() => again.run('deskMarkSent', p.r.messageId), /Not approved/);
+  send(a, 'ARQUISTE'); assert.equal(a.brand('ARQUISTE')['Outreach Status'], 'Contacted');
 });
 test('closed brands, Germany and do-not-contact cannot be emailed', () => {
   const a = live(), s = a.ctx.settings_(), base = { Step: 0, Subject: 'x', Body: 'y'.repeat(60) }, c = b => a.ctx.checkMessage_(b, base, s, { now: new Date(a.w.now), brands: [] }).errors.join();
   assert.match(c(a.brand('Zoologist')), /does not take/); assert.match(c(a.brand('Frédéric Malle')), /does not take/); assert.match(c(a.brand('Birkholz')), /German/);
   a.run('deskOutcome', a.brand('XINÚ')['Brand ID'], 'Do not contact', ''); assert.match(c(a.brand('XINÚ')), /Do not contact/);
 });
-test('a failed send is logged, not marked as contacted, and needs a fresh approval', () => {
-  const a = live(), p = prep(a, 'ARQUISTE'); a.w.failSend = true; assert.throws(() => a.run('deskSend', p.r.messageId), /too many times/);
-  assert.equal(a.brand('ARQUISTE')['Date Contacted'], ''); assert.equal(a.ctx.table_('Outbox').rows[0].Status, 'ERROR'); assert.throws(() => a.run('deskSend', p.r.messageId), /Not approved/);
-  assert.ok(a.ctx.table_('Log').rows.some(l => l.Action === 'SEND ERROR')); assert.equal(a.w.locked, false);
+test('follow-ups: business-day dates, never early, only after you looked, two maximum, then closed out', () => {
+  const a = live(), id = a.brand('ARQUISTE')['Brand ID'], due = () => a.run('deskLoad').stats['Follow-ups due']; assert.equal(send(a, 'ARQUISTE').s.next, '2027-01-14'); // Tue Jan 5 + 7 business days
+  a.days(3); assert.match(prep(a, 'ARQUISTE', 1).r.errors.join(), /isn't due until 2027-01-14/); a.days(6); assert.equal(due(), 1);
+  const m = a.run('deskGenerate', id, { step: 1 }), blind = a.run('deskApprove', id, 1, 'press@arquiste.com', m.subjects[0], m.body); assert.match(blind.errors.join(), /Look for an answer in Gmail first/); assert.equal(blind.links, null);
+  assert.match(decodeURIComponent(a.run('deskOpen', id).lookLink), /from:\(arquiste\.com\)/);
+  const f1 = send(a, 'ARQUISTE', 1); assert.match(decodeURIComponent(f1.r.links.thread), /in:sent to:press@arquiste\.com/); assert.match(f1.m.subjects[0], /^Re: /); assert.equal(f1.s.next, '2027-01-26');
+  a.days(12); assert.equal(send(a, 'ARQUISTE', 2).s.next, ''); assert.equal(due(), 0); assert.throws(() => a.run('deskGenerate', id, { step: 3 }));
+  a.days(5); assert.equal(a.run('deskInbox').waiting[0].finished, false); assert.deepEqual(a.run('deskCloseOut'), []);
+  a.days(12); assert.equal(a.run('deskInbox').waiting[0].finished, true); assert.equal(a.brand('ARQUISTE')['Outreach Status'], 'Follow-up 2 sent', 'looking never closes anyone');
+  assert.deepEqual(a.run('deskCloseOut'), ['ARQUISTE']); assert.equal(a.brand('ARQUISTE')['Outreach Status'], 'No response');
 });
-test('follow-ups: business-day dates, never early, in thread, two maximum, then closed out', () => {
-  const a = live(); assert.equal(send(a, 'ARQUISTE').s.next, '2027-01-14'); // Tue Jan 5 + 7 business days
-  a.days(3); assert.match(prep(a, 'ARQUISTE', 1).r.errors.join(), /isn't due until 2027-01-14/); a.days(6); assert.equal(a.run('deskLoad').stats['Follow-ups due'], 1);
-  const f1 = send(a, 'ARQUISTE', 1); assert.equal(a.w.threads.length, 1, 'stays in the thread'); assert.equal(f1.s.next, '2027-01-26'); assert.equal(a.w.mail[1].to, 'press@arquiste.com');
-  a.days(12); a.w.replyAllTo = 'self'; send(a, 'ARQUISTE', 2); assert.equal(a.w.mail[2].to, 'press@arquiste.com', 'falls back when Gmail would address you too');
-  assert.equal(a.run('deskLoad').stats['Follow-ups due'], 0); assert.throws(() => a.run('deskGenerate', a.brand('ARQUISTE')['Brand ID'], { step: 3 })); a.days(5); a.run('checkReplies'); assert.equal(a.brand('ARQUISTE')['Outreach Status'], 'Follow-up 2 sent');
-  a.days(12); assert.deepEqual(a.run('checkReplies').closed, ['ARQUISTE']); assert.equal(a.brand('ARQUISTE')['Outreach Status'], 'No response');
+test('replies: the Gmail search covers everyone waiting, and what you record stops the follow-ups', () => {
+  const a = live(), names = ['ARQUISTE', 'Commodity', 'Floris London', 'Jorum Studio', 'Ormonde Jayne'], id = n => a.brand(n)['Brand ID']; names.forEach(n => send(a, n)); a.days(1);
+  const q = a.run('deskInbox'); assert.equal(q.waiting.length, 5); assert.equal(q.searches.length, 1); const text = decodeURIComponent(q.searches[0]);
+  for (const x of ['arquiste.com', 'commodityfragrances.com', 'florislondon.com', 'jorumstudio.com', 'ormondejayne.com', 'mailer-daemon', 'in:anywhere']) assert.ok(text.includes(x), x);
+  a.run('deskOutcome', id('ARQUISTE'), 'Replied - needs review', ''); a.run('deskOutcome', id('Commodity'), 'Bounced', ''); a.run('deskOutcome', id('Jorum Studio'), 'Do not contact', '');
+  const s = a.run('deskLoad').stats; assert.equal(s['Brands contacted'], 4); assert.equal(s['Bounced'], 1); assert.equal(s['Replies received'], 1); assert.equal(s['Replies you still need to read'], 1); assert.equal(s['Positive replies'], 0); assert.equal(s['Response rate'], 0.25);
+  a.days(20); assert.match(prep(a, 'ARQUISTE', 1).r.errors.join(), /already replied/); assert.equal(a.brand('Jorum Studio')['Do Not Contact'], 'YES'); assert.equal(a.brand('Commodity')['Contact Status'], 'Needs research');
+  assert.deepEqual(a.run('deskInbox').waiting.map(w => w.name).sort(), ['Floris London', 'Ormonde Jayne']);
 });
-test('replies stop follow-ups; bounces and auto-replies are not replies; opt-outs stick', () => {
-  const a = live(); ['ARQUISTE', 'Commodity', 'Floris London', 'Jorum Studio', 'Ormonde Jayne'].forEach(n => send(a, n)); const th = i => a.w.threads[i]; a.days(1);
-  a.incoming(th(0), 'Ana <ana@arquiste.com>', 'Re: hi', "Happy to talk.\n\nOn Tue, Jan 5, 2027 at 10:00 AM Diogo wrote:\n> just say so and I won't write again. do not contact me");
-  a.incoming(th(1), 'mailer-daemon@googlemail.com', 'Delivery Status Notification (Failure)', 'Address not found'); a.incoming(th(2), 'press@florislondon.com', 'Automatic reply: hi', 'Back Monday');
-  a.incoming(th(3), 'press@jorumstudio.com', 'Re: hi', 'Please stop emailing us.'); const fresh = a.mkThread(); a.incoming(fresh, 'pr@ormondejayne.com', 'Your note', 'Send us your address');
-  const r = a.run('checkReplies'); assert.deepEqual(r, { replies: ['ARQUISTE', 'Ormonde Jayne'], bounces: ['Commodity'], auto: ['Floris London'], optouts: ['Jorum Studio'], draftsSent: [], closed: [] });
-  const s = a.run('deskLoad').stats; assert.equal(s['Brands contacted'], 4); assert.equal(s['Replies received'], 3); assert.equal(s['Positive replies'], 0); assert.equal(s['Negative replies'], 1); assert.equal(s['Response rate'], 0.75);
-  a.days(20); assert.match(prep(a, 'ARQUISTE', 1).r.errors.join(), /already replied/); assert.equal(a.brand('Jorum Studio')['Do Not Contact'], 'YES'); assert.deepEqual(a.run('checkReplies').replies, []);
-});
-test('Gmail drafts: counted only once you send them; a deleted draft frees the brand', () => {
-  const a = live(), p = prep(a, 'ARQUISTE'); assert.equal(a.run('deskGmailDraft', p.r.messageId).draft, true); assert.equal(a.w.mail.length, 0); assert.equal(a.brand('ARQUISTE')['Date Contacted'], ''); assert.throws(() => prep(a, 'ARQUISTE'), /waiting in your Gmail/);
-  a.run('checkReplies'); assert.equal(a.brand('ARQUISTE')['Date Contacted'], ''); a.w.drafts[0].send(); assert.deepEqual(a.run('checkReplies').draftsSent, ['ARQUISTE']); assert.equal(a.brand('ARQUISTE')['Outreach Status'], 'Contacted');
-  const q = prep(a, 'Commodity'); a.run('deskGmailDraft', q.r.messageId); a.w.drafts.at(-1).deleteDraft(); a.run('checkReplies'); assert.equal(prep(a, 'Commodity').r.approved, true);
+test('replies: many brands split into several searches, and shared mail hosts are searched by full address', () => {
+  const a = live(), rows = a.ctx.table_('Brands').rows.filter(b => a.ctx.contactRoute_(b).to).slice(0, 45), urls = a.ctx.replySearches_(rows); assert.equal(urls.length, 3); assert.ok([...urls].every(u => u.length < 2000));
+  assert.deepEqual([...a.ctx.senders_({ 'General Email': 'house@gmail.com', Website: 'https://www.house.com' })], ['house@gmail.com', 'house.com']);
 });
 test('forms: logged by hand, no email follow-up scheduled, never submitted by the tool', () => {
   const a = live(), id = a.brand('Goldfield & Banks')['Brand ID'], m = a.run('deskGenerate', id, {}); assert.doesNotMatch(m.body, /PO Box|won't write again/);
-  assert.throws(() => a.run('deskMarkForm', id, m.body + ' [[x]]'), /blank/); const r = a.run('deskMarkForm', id, m.body); assert.equal(r.brand['Outreach Status'], 'Contacted'); assert.equal(r.brand['Next Follow-up'], ''); assert.equal(a.w.mail.length, 0);
+  assert.throws(() => a.run('deskMarkForm', id, m.body + ' [[x]]'), /blank/); const r = a.run('deskMarkForm', id, m.body); assert.equal(r.brand['Outreach Status'], 'Contacted'); assert.equal(r.brand['Next Follow-up'], '');
   assert.throws(() => a.run('deskMarkForm', id, m.body), /already sent/);
 });
 test('dashboard: outcomes, gifts and disclosures add up, and the sheet matches', () => {
@@ -130,8 +143,9 @@ test('dashboard: outcomes, gifts and disclosures add up, and the sheet matches',
   assert.ok(a.sheets.Dashboard.g.some(r => /too few to talk about percentages/.test(r[0])));
 });
 test('data survives a restart (same sheet, new script run)', () => { const a = live(); send(a, 'ARQUISTE'); const b = boot({ sheets: a.sheets }); assert.equal(b.run('setup').brandsLoaded, 0); assert.equal(b.brand('ARQUISTE')['Outreach Status'], 'Contacted'); assert.throws(() => prep(b, 'ARQUISTE', 0), /already sent/); });
-test('daily reminder: one trigger, emails only you, and silent when nothing is due', () => {
-  const a = live(); a.run('installDailyCheck'); a.run('installDailyCheck'); assert.equal(a.w.triggers.length, 1); a.run('dailyCheck'); assert.equal(a.w.mail.length, 0);
-  send(a, 'ARQUISTE'); a.days(9); a.run('dailyCheck'); const n = a.w.mail.filter(m => m.notice); assert.equal(n.length, 1); assert.equal(n[0].to, a.w.me); assert.equal(a.w.mail.length, 2);
+test('permissions: this spreadsheet only, no email, no network, and setup is what Run picks', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../dist/OpenDoor.gs'), 'utf8'); assert.match(src, /^\/\*\* @OnlyCurrentDoc \*\//);
+  assert.doesNotMatch(src, /GmailApp|MailApp|ScriptApp|UrlFetchApp|DriveApp|CalendarApp|PropertiesService|\bSession\.|openById|openByUrl/);
+  assert.equal(/^function ([a-zA-Z]+)\(/m.exec(src)[1], 'setup');
+  assert.throws(() => boot({ standalone: true }).run('setup'), /isn't attached to a spreadsheet/);
 });
-test('no function sends to a list', () => { const src = fs.readFileSync(path.join(__dirname, '../src/app.js'), 'utf8'); assert.equal((src.match(/\.send\(\)/g) || []).length, 2); assert.equal((src.match(/MailApp\.sendEmail/g) || []).length, 1); assert.doesNotMatch(src, /attachments|UrlFetchApp/); });
