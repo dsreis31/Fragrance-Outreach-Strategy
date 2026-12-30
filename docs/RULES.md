@@ -1,6 +1,6 @@
 # Rules and limits
 
-Checked December 30, 2026 through search results from the official sites. I couldn't open the pages themselves, so follow the links for anything important. This is practical information, not legal advice.
+Checked December 30, 2026. I read the Google and Gmail pages directly. The FTC site blocks automated visits, so those points, and the Canadian and German ones, come from search results that quote the official pages. Open the links before relying on them. This is practical information, not legal advice.
 
 ## Gmail and Apps Script limits
 
@@ -10,7 +10,7 @@ Checked December 30, 2026 through search results from the official sites. I coul
 | Longest single run | 6 minutes | Each action handles one brand |
 | Scheduled runs per day | 90 minutes total | One short check, only if you turn it on |
 
-Source: [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas). Google can change these. Gmail's own limit for personal accounts is usually quoted as about 500 a day, but I only found that in [community posts](https://support.google.com/mail/community-guide/479162850/gmail-sending-limits-bounce-codes-emails-going-to-spam-the-full-guide-personal-workspace?hl=en). Google asks senders to keep spam complaints [below 0.1% and never reach 0.3%](https://support.google.com/mail/answer/14229414?hl=en). At your volume a single complaint counts, so relevance is your best protection.
+Source: [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas). The page was last updated September 3, 2026, and Google can change these. Gmail itself also stops you at [500 emails a day](https://support.google.com/mail/answer/22839?hl=en), counting what you send by hand. Google asks senders to keep spam complaints [below 0.1% and never reach 0.3%](https://support.google.com/mail/answer/14229414?hl=en). At your volume a single complaint counts, so relevance is your best protection.
 
 ## Email law
 
