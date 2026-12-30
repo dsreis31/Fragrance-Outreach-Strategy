@@ -1,0 +1,5 @@
+# Never commit exports of your private sheet to a public repo
+private/
+*export*.csv
+node_modules/
+__pycache__/
