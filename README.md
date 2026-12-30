@@ -59,6 +59,12 @@ It never sends anything itself, and it won't open a Gmail draft that would:
 - Pass your daily limit (10 by default, 20 at most).
 - Contain a blank, a follower number above your real one, a fake "Re:", or a begging line.
 
+## Read the wall
+
+The home screen is one door per brand. Shut means you haven't written yet, ajar means you have, and wide open means they said yes. A lamp above a door means a follow-up is due, and a bottle in the doorway means they sent you something. The color is the region. It only ever shows your real results.
+
+**Camera view** hides the brand names and menus and fills the screen, so it's safe to film. Press Esc or click to leave.
+
 ## If something goes wrong
 
 | You see | Do this |

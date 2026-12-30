@@ -99,7 +99,7 @@ function deskLoad() {
   var now = new Date(), brands = table_(SHEETS.BRANDS).rows, outbox = table_(SHEETS.OUTBOX).rows, s = settings_();
   var light = brands.map(function (b) {
     var r = contactRoute_(b);
-    return { id: b['Brand ID'], name: b.Brand, country: b.Country, tier: b.Tier, list: b.List, score: Number(b['Priority Score']) || 0, status: str_(b['Outreach Status']) || STATUS.NEW,
+    return { id: b['Brand ID'], name: b.Brand, country: b.Country, region: b.Region, gift: !!toDate_(b['Gifted Date']), tier: b.Tier, list: b.List, score: Number(b['Priority Score']) || 0, status: str_(b['Outreach Status']) || STATUS.NEW,
       contact: b['Contact Status'], route: r.kind, routeType: r.type, hook: !!str_(b.Hook), due: isFollowUpDue_(b, now), next: toDate_(b['Next Follow-up']) ? isoDay_(toDate_(b['Next Follow-up'])) : '' };
   }).sort(function (a, b) { return b.score - a.score; });
   var templates = {}; Object.keys(TEMPLATES).forEach(function (k) { templates[k] = TEMPLATES[k].label; });

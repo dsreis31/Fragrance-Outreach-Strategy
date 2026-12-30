@@ -11,10 +11,13 @@ fs.writeFileSync(path.join(root, 'dist/OpenDoor.gs'), out);
 console.log('dist/OpenDoor.gs', Math.round(out.length / 1024) + ' KB');
 
 // The page can't load or send anything: the browser enforces this line.
-const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+const CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
 const app = read('src/app.js'), names = [...app.matchAll(/^function ([a-zA-Z]+)\(/gm)].map(m => m[1]).filter(n => !['onOpen', 'openDesk'].includes(n));
 const local = ['(function () {', read('src/core.js'), read('src/templates.js'), app, 'var SEED_CSV = ' + lit(read('data/brands.csv')) + ';', 'var PUBLIC = { ' + names.map(n => n + ': ' + n).join(', ') + ' };', read('src/local.js'), '})();'].join('\n');
 if (/<\/script|<!--/i.test(local)) throw new Error('The code would end the script tag early.');
-const desk = read('src/desk.html'), page = desk.replace('<meta charset="utf-8">', m => m + '<meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="' + CSP + '">').replace('<script>', m => '<script>\n' + local + '\n</script>\n' + m);
+// Fonts travel inside the file, so it looks the same offline. Both are under the SIL Open Font License (src/fonts).
+const face = (name, file, weight) => `@font-face{font-family:"${name}";font-weight:${weight};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(root, 'src/fonts', file)).toString('base64')}) format("woff2")}`;
+const fonts = '/* Young Serif and Hanken Grotesk, SIL Open Font License 1.1 */\n' + face('Young Serif', 'young-serif-latin-400-normal.woff2', 400) + '\n' + face('Hanken Grotesk', 'hanken-grotesk-latin-wght-normal.woff2', '100 900');
+const desk = read('src/desk.html').replace('/*FONTS*/', () => fonts), page = desk.replace('<meta charset="utf-8">', m => m + '<meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="' + CSP + '">').replace('<script>', m => '<script>\n' + local + '\n</script>\n' + m);
 fs.writeFileSync(path.join(root, 'dist/OpenDoor.html'), page);
 console.log('dist/OpenDoor.html', Math.round(page.length / 1024) + ' KB');
