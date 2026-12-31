@@ -2,7 +2,7 @@
 
 A free outreach desk for DiogoScents: a brand database, personal pitches, approval before every send, follow-ups and honest numbers. It's one file you open in Chrome, and you send from your own Gmail. No paid tools, no sign-in, no permissions.
 
-> **This repository is public.** Your replies, results and mailing address live only in your browser and your backup files. Never commit a backup here.
+> **This repository is public.** Your replies, results and mailing address live in your browser, your backup files and, if you use the synced version, your private Claude page. Never commit a backup here, or the link to that page.
 
 ## Set it up
 
@@ -65,6 +65,16 @@ The home screen is one door per brand. Shut means you haven't written yet, ajar 
 
 **Camera view** hides the brand names and menus and fills the screen, so it's safe to film. Press Esc or click to leave.
 
+## Use it on your phone too
+
+`dist/OpenDoorSync.html` is the same desk made to run as a private page on a Claude account. It saves there, so your laptop and phone show the same thing. Opened from disk, it can't save.
+
+- **What goes online:** your mailing address, follower counts, every email you write, and the replies and gifts you log. The page is private and its data is locked to the owner. Claude can also read it when you ask it to work on the page.
+- **Moving in:** in the downloaded file, click **Back up > Download backup**. In the Claude page, click **Back up** and bring that file in. From then on, use only the Claude page. The two don't sync with each other.
+- **Two devices at once:** each brand is saved separately. If you're typing when the other device changes the same brand, your text stays and you get a warning.
+- **No connection:** it needs the internet, and tells you when something wasn't saved.
+- **Gmail on a phone:** the filled-in link may open empty in the Gmail app. The desk also gives you **Open in mail app** and copy buttons.
+
 ## If something goes wrong
 
 | You see | Do this |
@@ -90,10 +100,10 @@ To update later, download the new `OpenDoor.html` and open it in the same Chrome
 | [`docs/TEMPLATES.md`](docs/TEMPLATES.md) | All ten templates, follow-ups and reply scripts |
 | [`docs/RULES.md`](docs/RULES.md) | Gmail limits, email law, FTC disclosure, with sources |
 | [`data/brands.csv`](data/brands.csv) | The brand database |
-| `src/`, `tools/`, `test/` | Source code. `node tools/build.js` rebuilds `dist/`; `node --test test/run.test.js`, `node test/desk.e2e.js` and `node test/local.e2e.js` run the tests. |
+| `src/`, `tools/`, `test/` | Source code. `node tools/build.js` rebuilds `dist/`; `node --test test/run.test.js`, `node test/desk.e2e.js`, `node test/local.e2e.js` and `node test/sync.e2e.js` run the tests. |
 
 ## What has and hasn't been tested
 
-26 automated tests pass, and so do two full click-throughs in a real browser. One opens the actual `OpenDoor.html` from disk. It writes, approves and logs emails, closes Chrome, comes back nine days later for the follow-up, backs up, wipes the data and restores it.
+26 automated tests pass, and so do three full click-throughs in a real browser. One opens the actual `OpenDoor.html` from disk. It writes, approves and logs emails, closes Chrome, comes back nine days later for the follow-up, backs up, wipes the data and restores it. Another runs the synced version in a laptop-sized and a phone-sized browser at once, including both saving at the same moment, a lost connection and moving a backup in.
 
-Not tested: a real email through your real Gmail. Your first test email does that, which is why TEST MODE starts on.
+Not tested: the synced version on a real phone, and a real email through your real Gmail. Your first test email does that, which is why TEST MODE starts on.
