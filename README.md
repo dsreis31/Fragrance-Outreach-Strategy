@@ -63,7 +63,9 @@ It never sends anything itself, and it won't open a Gmail draft that would:
 
 The home screen is one door per brand. Shut means you haven't written yet, ajar means you have, and wide open means they said yes. A lamp above a door means a follow-up is due, and a bottle in the doorway means they sent you something. The color is the region. It only ever shows your real results.
 
-**Camera view** hides the brand names and menus and fills the screen, so it's safe to film. Press Esc or click to leave.
+**Recording your screen?** Click **Hide private info** at the top right first. While it's on, solid bars cover your mailing address, contact names and emails, and your private notes. The email underneath doesn't change, and neither does its approval. The setting is remembered until you click it again. Three things it can't hide: brand names, anything you type into a public field, and Gmail itself, which shows the full email in its own tab. Stop recording before you open Gmail, or cut that part.
+
+**Camera view** is for a clean shot of the wall. It hides the brand names and menus and fills the screen. Press Esc or click to leave.
 
 ## Use it on your phone too
 

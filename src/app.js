@@ -104,7 +104,7 @@ function deskLoad() {
   }).sort(function (a, b) { return b.score - a.score; });
   var templates = {}; Object.keys(TEMPLATES).forEach(function (k) { templates[k] = TEMPLATES[k].label; });
   return out_({ brands: light, testMode: isYes_(s['TEST MODE']), sentToday: sentToday_(outbox, now), cap: Math.min(HARD_DAILY_CAP, Number(s['Daily limit (first emails + follow-ups)']) || 10),
-    addressMissing: isYes_(s['Require mailing address']) && !str_(s['Mailing address (footer)']), outcomes: OUTCOMES, templates: templates, giftTypes: Object.keys(DISCLOSURES), replies: Object.keys(REPLIES),
+    address: str_(s['Mailing address (footer)']), addressMissing: isYes_(s['Require mailing address']) && !str_(s['Mailing address (footer)']), outcomes: OUTCOMES, templates: templates, giftTypes: Object.keys(DISCLOSURES), replies: Object.keys(REPLIES),
     stats: computeStats_(brands, outbox, table_(SHEETS.GIFTS).rows, now) });
 }
 function deskOpen(id) {

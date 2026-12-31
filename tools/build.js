@@ -18,7 +18,7 @@ const local = bundle('src/local.js'), sync = bundle('src/sync.js');
 if (/<\/script|<!--/i.test(local + sync)) throw new Error('The code would end the script tag early.');
 // Fonts travel inside the file, so it looks the same offline. Both are under the SIL Open Font License (src/fonts).
 const face = (name, file, weight) => `@font-face{font-family:"${name}";font-weight:${weight};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(root, 'src/fonts', file)).toString('base64')}) format("woff2")}`;
-const fonts = '/* Young Serif and Hanken Grotesk, SIL Open Font License 1.1 */\n' + face('Young Serif', 'young-serif-latin-400-normal.woff2', 400) + '\n' + face('Hanken Grotesk', 'hanken-grotesk-latin-wght-normal.woff2', '100 900');
+const fonts = '/* Marcellus, Hanken Grotesk and ten figures cut from Ibarra Real Nova, SIL Open Font License 1.1 */\n' + face('Door Figures', 'door-figures.woff2', 400) + '\n' + face('Marcellus', 'marcellus-latin-400-normal.woff2', 400) + '\n' + face('Hanken Grotesk', 'hanken-grotesk-latin-wght-normal.woff2', '100 900');
 const desk = read('src/desk.html').replace('/*FONTS*/', () => fonts), page = desk.replace('<meta charset="utf-8">', m => m + '<meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="' + CSP + '">').replace('<script>', m => '<script>\n' + local + '\n</script>\n' + m);
 fs.writeFileSync(path.join(root, 'dist/OpenDoor.html'), page);
 console.log('dist/OpenDoor.html', Math.round(page.length / 1024) + ' KB');
