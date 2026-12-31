@@ -6,7 +6,7 @@
 :root{color-scheme:dark;--wall:#223042;--deep:#141c28;--night:#0f1620;--panel:#2a394d;--raise:#33445a;--line:#46586f;--ink:#f5f1e8;--soft:#b3bfcd;--lamp:#f3c583;--brass:#c99b5c;--stone:#c9c4b8;--paper:#fbf9f3;--paper-ink:#20242c;--wax:#7a1f2a;
 --bad:#ffd9d3;--bad-bg:#5f2730;--warn:#f8dfb4;--warn-bg:#453d33;--ok:#d3efe2;--ok-bg:#23493f;--bar:#5d6d82;--pave:58px;--disp:"Door Figures","Marcellus","Palatino Linotype",Palatino,serif;--body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--out:cubic-bezier(.23,1,.32,1);--inout:cubic-bezier(.77,0,.175,1)}
 *{box-sizing:border-box}::selection{background:#f3c58355}
-body{margin:0;font:16px/1.55 var(--body);color:var(--ink);background:var(--wall);height:100vh;display:flex;flex-direction:column;caret-color:var(--lamp);-webkit-font-smoothing:antialiased}
+body{margin:0;font:16px/1.55 var(--body);color:var(--ink);background:var(--wall);height:100vh;height:100dvh;display:flex;flex-direction:column;caret-color:var(--lamp);-webkit-font-smoothing:antialiased}
 header{display:flex;gap:4px 16px;align-items:center;padding:9px 20px 9px 16px;background:var(--night);flex-wrap:wrap}.sp{flex:1}
 #bHome{font:23px/1 var(--disp);border:0;background:none;padding:6px 4px;display:flex;gap:12px;align-items:center;white-space:nowrap}#bHome .door{font-size:15px}
 header nav{display:flex;gap:2px}header nav button{border-color:transparent;font-weight:500;color:var(--soft);padding:9px 13px;white-space:nowrap}header nav button[aria-current=page]{color:var(--ink);background:var(--panel)}header nav button.go{background:none;border-color:transparent;color:var(--lamp)}
@@ -54,8 +54,10 @@ table{border-collapse:collapse;width:100%}td{padding:9px 0;border-top:1px solid 
 .top{padding-bottom:84px;position:relative;z-index:1}.top h1{font-size:clamp(44px,5.4cqw,76px);line-height:1;margin:0 0 14px}.ln1{display:inline-block}.top p{font-size:18px;margin:0}.top .bar{margin-top:24px}
 .wall{--b:96px}.street{display:flex;justify-content:flex-end;align-items:flex-end;gap:calc(var(--b)*.62);padding:.8em calc(var(--b)*.2) 0;font-size:var(--b);position:relative;z-index:1}
 .stoop{position:relative;width:1em;flex:none}.stoop .door{font-size:1em;cursor:pointer}.stoop:before,.front .stoop:after{content:"";position:absolute;left:-.17em;right:-.17em;height:.1em;bottom:calc(var(--pave) - .1em);background:linear-gradient(#e4dfd3,#a9a497);box-shadow:0 .04em .1em #000a}
-.stoop{padding-bottom:var(--pave)}.stoop .door:after{top:calc(100% + .1em);height:calc(var(--pave) - .1em);z-index:1;background:linear-gradient(#ffb45ea6,#ffb45e00 92%)}.stoop span.nm{position:absolute;z-index:2;left:50%;bottom:9px;transform:translateX(-50%);font:14px/1.2 var(--body);color:var(--ink);white-space:nowrap;max-width:calc(var(--b)*1.56);overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000c}
+.stoop{padding-bottom:var(--pave)}.stoop .door:after{top:calc(100% + .1em);height:calc(var(--pave) - .1em);z-index:1;background:linear-gradient(#ffb45ea6,#ffb45e00 92%)}.stoop span.nm{position:absolute;z-index:2;left:50%;top:calc(100% - var(--pave) + 1.5em);transform:translateX(-50%);font:14px/1.2 var(--body);color:var(--ink);width:max-content;max-width:calc(var(--b)*1.58);text-align:center;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-shadow:0 1px 3px #000c}
 .rest{display:flex;flex-wrap:wrap;gap:.72em .5em;font-size:var(--s,28px);padding:30px .1em .5em}.rest .door{font-size:inherit;cursor:pointer}.empty{font-size:calc(var(--s,28px)*.52);padding-top:14px;gap:.55em}
+/* Too narrow for side by side: the words go on top, the street below. */
+@container work (max-width:899px){.stage{grid-template-columns:minmax(0,1fr);gap:26px}.top{padding-bottom:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;align-items:start}.top h1{grid-column:1/-1}.top .bar{margin:0}.street{justify-content:space-around}}@container work (max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
 .wall .off{opacity:.14}.wall .door{transition:opacity .2s ease}.wave .rest .door{animation:rise .5s calc(var(--n)*4ms) var(--out) backwards}@keyframes rise{from{opacity:0;transform:translateY(.3em)}}
 @media(hover:hover) and (pointer:fine){.wall .shut:hover{--turn:14deg;--glow:.18}}
 #note.home{display:flex;flex-wrap:wrap;gap:10px}#note.home:not(:empty){margin-top:18px}#note.home .msg{margin:0;font-size:15px;padding:10px 15px}
@@ -91,7 +93,7 @@ body.rec .pv{color:transparent!important;-webkit-text-fill-color:transparent;tex
 body.rec input.pv,body.rec textarea.pv{background-image:linear-gradient(var(--bar),var(--bar));background-repeat:no-repeat;background-position:13px 50%;background-size:min(220px,calc(100% - 26px)) .85em}body.rec .sheet input.pv{background-image:linear-gradient(#cfcabc,#cfcabc);background-position:6px 50%}body.rec textarea.pv{background-size:calc(100% - 26px) calc(100% - 24px)}body.rec .pv::selection{color:transparent;background:none}
 body.rec .ghost{visibility:visible}body.rec #body{color:transparent;-webkit-text-fill-color:transparent}body.rec #body::selection{background:#e9cf9d88;color:transparent}
 
-@media(max-width:1180px){header nav button{padding:9px 9px}}
+@media(max-width:1180px){header nav button{padding:9px 9px}}@media(pointer:coarse){button:not(.door),a.btn,.alt,select,input:not([type=checkbox]){min-height:44px}}
 @media(max-width:760px){header{padding:8px 14px;gap:0 14px}header nav{overflow-x:auto;width:100%;scrollbar-width:none}header nav button{min-height:44px;padding:9px 12px}button,a.btn,.alt,select,input:not([type=checkbox]){min-height:44px}
 body{height:auto;min-height:100vh}main{grid-template-columns:minmax(0,1fr);align-content:start}#work{padding:26px 18px 48px;overflow:visible}body:not(.athome) .tally{display:none}#list{max-height:264px}.athome #list{max-height:322px}.empty{font-size:calc(var(--s,28px)*.86);gap:.6em}
 .athome:not(.cam) main{display:flex;flex-direction:column}.athome:not(.cam) #work,.athome:not(.cam) .wall{display:contents}.athome:not(.cam) .stage{margin:0}.athome:not(.cam) #note{margin:18px 18px 0;order:1}.athome:not(.cam) aside{order:2;margin-top:18px}.athome:not(.cam) .rest{order:3;padding-left:20px;padding-right:18px}.athome:not(.cam) .key{order:4;margin:18px 18px 40px}body:not(.athome) aside.idle #list{display:none}
@@ -128,7 +130,7 @@ function list(){var q=$('q').value.toLowerCase(),f=$('f').value;var r=D.brands.f
   if(f==='due')return b.due;if(f==='research')return b.status==='New'&&b.contact==='Needs research';if(f==='waiting')return WAIT.indexOf(b.status)>=0;if(f==='replied')return b.status!=='New'&&b.status!=='No response'&&WAIT.indexOf(b.status)<0;if(f==='today')return b.due||(b.status==='New'&&b.score>0&&b.route!=='none'&&b.contact!=='Closed');return true});
   if(f==='today'&&!q)r.sort(order);
   $('list').innerHTML=r.map(function(b){var s=b.due?'Follow-up due':b.status!=='New'?b.status+(b.next?', next '+b.next:''):b.contact==='Closed'?'Not taking pitches':b.route==='none'?'Needs research':b.routeType+(b.hook?'':', no opener yet');
-    return '<button class="row" data-id="'+esc(b.id)+'" aria-current="'+(C&&C.brand['Brand ID']===b.id)+'">'+door(b,'span')+'<span><span class="n"><span>'+esc(b.name)+'</span><span>'+b.score+'</span></span><small><span>'+esc(s)+'</span><span>'+esc(b.country)+'</span></small></span></button>'}).join('')||'<p class="soft" style="padding:12px">Nothing here right now.</p>';
+    return '<button class="row" data-id="'+esc(b.id)+'" aria-current="'+(C&&C.brand['Brand ID']===b.id)+'">'+door(b,'span')+'<span><span class="n"><span>'+esc(b.name)+'</span><span>'+b.score+'</span></span><small><span>'+esc(s.replace('Creator program or form','Program or form'))+'</span><span>'+esc(b.country.replace('United Arab Emirates','UAE'))+'</span></small></span></button>'}).join('')||'<p class="soft" style="padding:12px">Nothing here right now.</p>';
   var some=q||f!=='today',ids={};r.forEach(function(b){ids[b.id]=1});[].forEach.call(document.querySelectorAll('.wall .door'),function(e){e.classList.toggle('off',!!some&&!ids[e.dataset.id])})}
 $('list').onclick=function(e){var b=e.target.closest('.row');if(b&&!busy)open_(b.dataset.id)};$('q').oninput=$('f').onchange=function(){document.querySelector('aside').classList.remove('idle');list()};
 function open_(id){call('deskOpen',[id],show)}
@@ -137,7 +139,7 @@ function glide(from,then){$('tip')&&$('tip').remove();if(calm||!document.startVi
 var seen={},wave=true;
 function order(a,b){return(b.due-a.due)||(b.hook-a.hook)||(b.score-a.score)}
 /* The four doors at street level: the ones that opened, then whoever is next. */
-function street(){var rank={open:0,half:1,ajar:3,shut:4},r=function(b){return b.due&&look(b)==='ajar'?2:rank[look(b)]};return D.brands.filter(function(b){return r(b)!==undefined}).sort(function(a,b){return r(a)-r(b)||(b.gift-a.gift)||order(a,b)}).slice(0,$('work').clientWidth<780?3:4)}
+function street(){var rank={open:0,half:1,ajar:3,shut:4},r=function(b){return b.due&&look(b)==='ajar'?2:rank[look(b)]};return D.brands.filter(function(b){return r(b)!==undefined}).sort(function(a,b){return r(a)-r(b)||(b.gift-a.gift)||order(a,b)}).slice(0,$('work').clientWidth<640?3:4)}
 function home(){C=null;at('home');list();$('work').scrollTop=0;var n=D.brands.length,c=function(k){return D.brands.filter(function(b){return look(b)===k}).length},open=c('open'),sent=D.stats['Brands contacted'],due=D.brands.filter(function(b){return b.due}).length;
   var line=open?open+(open===1?' door open.':' doors open.'):sent?'Knocked on '+sent+'. None open yet.':n+' doors. Time to knock.',sub=open?sent+' knocked on, out of '+n+' on the wall.':sent?'The rest of the wall is still ahead of you.':'Every door here is a fragrance house. They open as you earn it.';
   var key=[['shut','Not contacted'],['ajar','Contacted'],['half','Replied'],['open','Said yes'],['dark','Closed'],['bare','Needs research']].map(function(k){return'<span>'+door({region:'Europe'},'span',k[0])+k[1]+' '+c(k[0])+'</span>'}).join('');
@@ -147,8 +149,8 @@ function home(){C=null;at('home');list();$('work').scrollTop=0;var n=D.brands.le
   wave=false;fit();list();$('bCam').onclick=function(){cam(true)}}
 /* The largest doors that still show the whole wall at once. */
 function fit(){var w=$('wall'),k=$('work');if(!w)return;var on=document.body.classList.contains('cam'),st=$('street'),n=st.children.length||1,small=innerWidth<=760&&!on,H=k.clientHeight,b=Math.min(on?230:128,st.clientWidth/(n*1.62-.22));
-  if(!small)b=Math.min(b,(H*(on?.5:.41)-60)/2.9);w.style.setProperty('--b',Math.max(56,Math.floor(b))+'px');if(small){w.style.setProperty('--s','29px');return}
-  var lo=17,hi=on?64:44;while(lo<hi){var m=Math.ceil((lo+hi)/2);w.style.setProperty('--s',m+'px');if(k.scrollHeight<=k.clientHeight+(on?0:1))lo=m;else hi=m-1}w.style.setProperty('--s',lo+'px')}
+  if(!small)b=Math.min(b,(H*(on?.5:.41)-60)/2.9);w.style.setProperty('--b',Math.floor(Math.max(k.clientWidth<900?Math.min(76,st.clientWidth/(n*1.62-.22)):56,b))+'px');if(small){w.style.setProperty('--s','29px');return}
+  var lo=19,hi=on?64:44;while(lo<hi){var m=Math.ceil((lo+hi)/2);w.style.setProperty('--s',m+'px');if(k.scrollHeight<=k.clientHeight+(on?0:1))lo=m;else hi=m-1}w.style.setProperty('--s',(lo===19&&!on?28:lo)+'px')}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 addEventListener('resize',fit);
 var camAt=0;

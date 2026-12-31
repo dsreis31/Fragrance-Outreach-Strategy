@@ -102,7 +102,7 @@ To update later, download the new `OpenDoor.html` and open it in the same Chrome
 | [`docs/TEMPLATES.md`](docs/TEMPLATES.md) | All ten templates, follow-ups and reply scripts |
 | [`docs/RULES.md`](docs/RULES.md) | Gmail limits, email law, FTC disclosure, with sources |
 | [`data/brands.csv`](data/brands.csv) | The brand database |
-| `src/`, `tools/`, `test/` | Source code. `node tools/build.js` rebuilds `dist/`; `node --test test/run.test.js`, `node test/desk.e2e.js`, `node test/local.e2e.js` and `node test/sync.e2e.js` run the tests. |
+| `src/`, `tools/`, `test/` | Source code. `node tools/build.js` rebuilds `dist/`; `node --test test/run.test.js`, `node test/desk.e2e.js`, `node test/local.e2e.js`, `node test/sync.e2e.js` and `node test/layout.e2e.js` run the tests. |
 
 ## What has and hasn't been tested
 
